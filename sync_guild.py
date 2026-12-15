@@ -25,6 +25,13 @@ def run():
  old=json.loads(path.read_bytes())['players'] if path.exists() else []
  rows=readguild()
  if len(set(r['name'] for r in rows))!=len(rows) or len(rows)<max(75,len(old)*.8):raise ValueError('Incomplete roster')
+ # The public roster may lag behind levels and new members seen in game.
+ previous={r['key']:r for r in old}
+ keys={r['key'] for r in rows}
+ for r in rows:
+  if r['key'] in previous:
+   r['level']=max(r['level'],previous[r['key']]['level'])
+ rows.extend(r for r in old if r.get('pendingRoster') and r['key'] not in keys)
  cache={r['name']:r.get('info') for r in old}
  with cf.ThreadPoolExecutor(3) as pool:
   for r,new in zip(rows,pool.map(readplayer,rows)):
