@@ -99,7 +99,7 @@ body:has(#ony[open]){overflow:hidden}
 #ony .orow{display:grid;grid-template-columns:34px 1.6fr 1fr 1fr 1fr;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #344054;background:#1a2534;margin:4px 0;padding:8px 12px;color:#e3eaf3;overflow-wrap:anywhere}
 .orow img{width:34px;border-radius:6px}
 .orow span:last-child{text-align:right;color:#ffd18a}
-#ony .orow.ok span:last-child{color:#80e7bc}
+#ony .orow span:last-child{color:#b4c6da;font-weight:400}
 @media(max-width:760px){#onyOpen{width:100%;order:3}#ony .obody,#ony .otop{padding:9px}#ony h2{font-size:20px}#oCards{gap:4px}#oCards button{padding:6px;font-size:12px}#oCards b{font-size:14px}#oCards small,.orow small{font-size:11px}#ony .orow{grid-template-columns:1.55fr 1fr 1fr;font-size:13px;gap:4px;padding:7px}#ony .orow img{display:none}#ony .orow span:nth-child(3){grid-column:1;grid-row:2;font-weight:400;color:#aec2da}#ony .orow span:nth-child(3) small{display:none}#ony .orow span:nth-child(n+4){grid-row:1/3}#ony .orow span:nth-child(4){grid-column:2}#ony .orow span:last-child{grid-column:3}#oFilters button{font-size:13px;padding:6px}#oBar{gap:2px}}
 
 @media(max-width:760px){#oCount{font-size:15px}#oCards b{font-size:13px}#oCards button{padding:5px 3px}}
@@ -114,9 +114,9 @@ body:has(#ony[open]){overflow:hidden}
 <div class="obody">
 <div class="oline"><b id="oCount"></b><label>Порог от ГС пререйда <select id="oLimit"><option value="85">85%</option><option value="90">90%</option><option value="92" selected>92%</option><option value="95">95%</option><option value="100">100%</option></select></label></div>
 <div id="oBar"></div><div id="oCards"></div>
-<details><summary>Как считаем · выгрузка 15.12.2026</summary>
+<p style="color:#c3d3e6;font-size:14px;margin:12px 0 0">Оценка для всей гильдии по надетым вещам. Другие комплекты и участие в рейде неизвестны. Роли ориентировочные.</p><details><summary>Как считаем · выгрузка 15.12.2026</summary>
 <p>Берём персонажей 60-го уровня с однозначной ролью. Сравниваем расчётный ГС с максимальным ГС среди пререйдовых комплектов своего спека. Порог округляем вверх. Точное совпадение вещей и T0.5 не требуются.</p>
-<p>Почему 92%? Бюджетный пререйд протопала даёт 755 из 818 ГС, доступный комплект дестро-лока — 759 из 823. Это ориентир гильдии. ГС не проверяет полезность характеристик, допуск к боссу или явку. Неподтверждённые комплекты, смешанные роли и танков без щита (кроме медведей) проверяем отдельно.</p>
+<p>Почему 92%? Бюджетный пререйд протопала даёт 755 из 818 ГС, доступный комплект дестро-лока — 759 из 823. Это ориентир гильдии. ГС не проверяет полезность характеристик, допуск к боссу или явку. В оценку по ГС не входят смешанные роли, известные случаи смены комплекта и танки без щита (кроме медведей). Строка «60 ур.» считает персонажей по одной роли независимо от ГС.</p>
 <p>План на первый поход · <a target="_blank" rel="noopener" href="https://worldofwarcraft.blizzard.com/en-us/news/24303009/">Размер рейда ↗</a> · <a target="_blank" rel="noopener" href="https://skycoach.gg/blog/wow-forever/articles/best-raid-composition">Распределение ролей ↗</a>. Запас по одной роли не закрывает нехватку другой.</p></details>
 <div class="oline"><div id="oFilters"></div><input id="oName" type="search" placeholder="Ник или класс" aria-label="Искать в составе рейда"></div>
 <div id="oLegend"></div>
@@ -238,8 +238,8 @@ function memberPanel(){
  }
  const current=snapshot.gear;
  const date=snapshot.date.split('-').reverse().join('.');
- const role=member.gearUnverified?'Хил · ГС только надетых вещей. Хил-комплект не подтверждён':member.role==='Уточнить'?'':member.role;
- const lines=[who,role,'Профиль от '+date,'Расчётный ГС '+snapshot.gs];
+ const role=member.role==='Уточнить'?'':member.role;
+ const lines=[who,role&&('Роль · '+role),'Профиль от '+date,'ГС надетых вещей ≈ '+snapshot.gs];
  if(!member.spec)lines.push('Специализацию выбери вручную');
  if(period==='latest'&&member.yesterday&&snapshot.gs!==member.yesterday.gs)lines.push(difference(snapshot.gs-member.yesterday.gs)+' к выгрузке 14.12');
  
@@ -436,50 +436,52 @@ function raidButton(parent,title,key,tone){
 }
 function drawRaid(){
  const limit=Number(el('oLimit').value);
- const rows=pool.map(r=>{
-  const target=r.ref?Math.ceil(Number(r.ref.gs)*limit/100):null;
-  const gap=target&&Number.isFinite(r.a?.gs)?Math.max(0,target-r.a.gs):null;
-  const state=r.level<60?'40–59':gap===null||r.check?'Проверить':gap?'Доодеть':'Готовы';
-  return {...r,target,gap,state};
- });
- const sixty=rows.filter(r=>r.level===60),ready=sixty.filter(r=>r.state==='Готовы');
+ const rows=pool,sixty=rows.filter(r=>r.level===60);
+ const ready=sixty.filter(r=>!r.check&&r.ref&&Number.isFinite(r.a?.gs)&&r.a.gs>=Math.ceil(Number(r.ref.gs)*limit/100));
+ const roles=['Танк','Хил','ДД','РДД'];
+ const byRole=sixty.filter(r=>roles.includes(r.role));
  const counts=plan.map((_,i)=>ready.filter(r=>r.group===i).length);
  const total=plan.reduce((n,[,cap],i)=>n+Math.min(counts[i],cap),0);
  const percent=total*100/40;
- el('onyOpen').textContent='Ониксия  ·  '+total+' / 40  ·  '+percent.toLocaleString('ru')+'%  ›';
+ el('onyOpen').textContent='Ониксия  ·  ≈ '+total+' / 40  ·  '+percent.toLocaleString('ru')+'%  ›';
  el('onyOpen').style.setProperty('--pct',percent+'%');
- el('oCount').textContent='По экипировке '+total+' / 40  ·  '+percent.toLocaleString('ru')+'%  ·  нужно ещё '+(40-total);
+ el('oCount').textContent='Оценка по ГС · '+total+' / 40  ·  '+percent.toLocaleString('ru')+'%  ·  до цели '+(40-total);
  el('oCards').replaceChildren();el('oBar').replaceChildren();
  plan.forEach(([name,cap,color],i)=>{
   const n=counts[i],btn=raidButton(el('oCards'),'',name,color);
   const title=document.createElement('b'),sub=document.createElement('small');
   title.textContent=name+'  '+n+' / '+cap;
-  sub.textContent=i===2?'ДД '+ready.filter(r=>r.role==='ДД').length+' · РДД '+ready.filter(r=>r.role==='РДД').length:'60 ур. по роли · '+sixty.filter(r=>r.group===i&&(!r.check||r.p.gearUnverified)).length;
-  btn.append(title,n>cap?'Запас '+(n-cap):n===cap?'Собраны':'Нужно ещё '+(cap-n),sub);
+  const assigned=byRole.filter(r=>r.group===i);
+  sub.textContent='60 ур. · '+assigned.length+' / '+cap+' · не хватает '+Math.max(0,cap-assigned.length);
+  btn.append(title,n>cap?'Запас по ГС '+(n-cap):'До цели по ГС · '+(cap-n),sub);
+  if(i===2){const split=document.createElement('small');split.textContent='По ГС · ДД '+ready.filter(r=>r.role==='ДД').length+' · РДД '+ready.filter(r=>r.role==='РДД').length;btn.append(split)}
   for(let j=0;j<cap;j++){const bar=document.createElement('i');if(j<n)bar.style.background=color;el('oBar').append(bar)}
  });
  el('oFilters').replaceChildren();
- for(const key of ['Все 60','Готовы','Доодеть','Проверить','40–59']){
-  const n=key==='Все 60'?sixty.length:rows.filter(r=>r.state===key).length;
-  raidButton(el('oFilters'),key+' · '+n,key);
+ function matchRole(r,key){
+  if(key==='40–59')return r.level<60;
+  if(r.level!==60)return false;
+  if(key==='Все 60')return true;
+  if(key==='Смешанные')return !roles.includes(r.role);
+  const idx=plan.findIndex(([name])=>name===key);
+  return idx>=0?roles.includes(r.role)&&r.group===idx:r.role===key;
+ }
+ for(const key of ['Все 60','ДД','РДД','Смешанные','40–59']){
+  raidButton(el('oFilters'),key+' · '+rows.filter(r=>matchRole(r,key)).length,key);
  }
  const term=norm(el('oName').value.trim());
- const filtered=rows.filter(r=>{
-  if(!norm(r.p.name+' '+r.c.name).includes(term))return false;
-  const idx=plan.findIndex(([name])=>name===raidFilter);
-  if(idx>=0)return r.level===60&&r.role.split(' / ').some(role=>['Танк','Хил','ДД','РДД'].slice(idx===2?2:idx,idx===2?4:idx+1).includes(role));
-  return raidFilter==='Все 60'?r.level===60:r.state===raidFilter;
- }).sort((a,b)=>b.level-a.level||(a.gap??9999)-(b.gap??9999)||(b.a?.gs||0)-(a.a?.gs||0));
- el('oLegend').textContent=raidFilter+' · '+filtered.length+'   /   ГС сейчас → порог. Нажми на ник, чтобы сравнить с пререйдом.';
+ const filtered=rows.filter(r=>norm(r.p.name+' '+r.c.name).includes(term)&&matchRole(r,raidFilter))
+ .sort((a,b)=>b.level-a.level||a.p.name.localeCompare(b.p.name,'ru'));
+ el('oLegend').textContent=raidFilter+' · '+filtered.length+'   /   Нажми на ник, чтобы сравнить вещи с пререйдом.';
  const list=el('oRows');list.replaceChildren();
  for(const r of filtered){
   const btn=document.createElement('button'),pic=new Image();pic.src=r.c.icon;pic.alt='';btn.append(pic);
-  btn.className='orow'+(r.state==='Готовы'?' ok':'');
+  btn.className='orow';
   function cell(text,hint){const span=document.createElement('span'),sm=document.createElement('small');sm.textContent=hint;span.append(text,sm);btn.append(span)}
-  cell(r.p.name,r.c.name+' · '+(r.p.spec||'спек неизвестен'));
-  cell(r.role,r.a?.date.split('-').reverse().join('.')||'Нет профиля');
-  if(r.p.gearUnverified)cell('Надето '+(r.a?.gs??'—'),'Порог '+r.target+' ГС');else cell((r.a?.gs??'—')+' → '+(r.target??'—'),'Пререйд '+(r.ref?.gs??'—'));
-  cell(r.level<60?r.level+' ур.':r.gap===null?'Нет ГС':r.p.gearUnverified?'Проверить':r.gap?'Ещё '+r.gap+' ГС':'ГС набран',r.p.gearUnverified?'Шмот неизвестен':r.level===60&&r.check?'Проверить · '+r.check:'К вещам ›');
+  cell(r.p.name,r.c.name);
+  cell(r.role,r.level+' ур.');
+  cell((r.a?.gs??'—')+' ГС','Надето');
+  cell(r.a?.date.split('-').reverse().join('.')||'—','К вещам ›');
   btn.onclick=()=>{raid.close();chooseMember(r.p,r.ref);window.scrollTo(0,0)};
   list.append(btn);
  }
