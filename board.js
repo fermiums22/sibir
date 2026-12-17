@@ -1,0 +1,191 @@
+'use strict';
+const SERVICE='';
+const $=id=>document.getElementById(id);
+const form=$('report'), editor=$('editor'), photo=$('photo');
+const classes={warrior:'Воин',paladin:'Паладин',hunter:'Охотник',rogue:'Разбойник',priest:'Жрец',shaman:'Шаман',mage:'Маг',warlock:'Чернокнижник',druid:'Друид'};
+const key=s=>s.toLowerCase().replaceAll('ё','е').trim();
+const date=s=>new Date(s).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' МСК';
+function add(parent,tag,text='',cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e;
+}
+let left=false,topics=[],events=[],image='',busy=false,loading=false,failed=false,revision=0,fileVersion=0;
+const storage='sibir.board.local.v1';
+function local(){try{return JSON.parse(localStorage.getItem(storage)||'[]')}catch{return []}}
+async function json(url,body){
+ const opts={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)};
+ if(body){opts.method='POST';opts.body=JSON.stringify(body)}
+ const r=await fetch(url,opts);
+ if(!r.ok)throw Error('http');
+ const data=await r.json();if(data.error)throw Error(data.error);return data;
+}
+function names(){return [...new Set(form.elements.namedItem('names').value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))]}
+function matches(){
+ const ns=names().map(key);
+ const n=topics.filter(t=>t.names.some(x=>ns.includes(key(x)))).length;
+ $('matches').textContent=n?'Совпадений с этими никами в других темах — '+n:'';
+}
+function render(){
+ const q=key($('search').value).split(/\s+/);
+ const data=left?events:topics;
+ const selected=left?$('state').value:$('kind').value;
+ const rows=data.filter(t=>{
+  const label=left?(t.returned?'Вернулись':'Вне гильдии'):t.kind;
+  const text=key(left?[t.name,classes[t.slug],t.level].join(' '):[t.title,t.text,...t.names].join(' '));
+  return (!selected||selected===label)&&q.every(x=>text.includes(x));
+ });
+ $('count').textContent=(left?'Выходы':'Темы')+' · '+rows.length+' из '+data.length;
+ const list=$('list');list.replaceChildren();
+ if(!rows.length){
+  const box=add(list,'div','','empty');
+  add(box,'h3',loading?'Загружаем…':failed?'Не удалось получить данные':data.length?'Совпадений нет':left?'Нет подтверждённых выходов':SERVICE?'Тем пока нет':'Предпросмотр тем');
+  if(!loading)add(box,'p',failed?'Нажми «Обновить», чтобы повторить запрос.':data.length?'Проверь написание ника или сбрось фильтры.':left?'Новые выходы появятся после сверки состава.':SERVICE?'Создай первую тему с ником или скриншотом.':'До подключения общего хранилища записи доступны только в этом браузере.');
+ }
+ for(const t of rows){
+  const box=add(list,'article'), row=add(box,'div','','row');
+  if(left){
+   add(row,'h3',t.name);add(row,'span',t.returned?'Вернулся':'Вне гильдии','label');
+   add(box,'p',(classes[t.slug]||t.slug)+' · '+t.level+' ур. при выходе');
+   add(box,'time','Выход подтверждён '+date(t.detected)+(t.returned?' · Возвращение подтверждено '+date(t.returned):''));
+   continue;
+  }
+  add(row,'span',t.kind,'label');add(row,'time',date(t.time));
+  add(box,'h3',t.title);const tags=add(box,'div','','pills');
+  for(const name of t.names){
+   const b=add(tags,'button',name);
+   b.title='Найти все темы по нику';
+   b.onclick=()=>{$('search').value=name;$('kind').value='';render();$('search').focus()};
+  }
+  add(box,'p',t.text);
+  if(t.photo){
+   const b=add(box,'button','Посмотреть скриншот','thumb');
+   b.onclick=async()=>{
+    b.disabled=true;
+    try{
+     const bytes=SERVICE?(await json(SERVICE+'?photo='+encodeURIComponent(t.id))).photo:t.photo;
+     if(!bytes?.startsWith('/9j/'))throw Error();
+     const src='data:image/jpeg;base64,'+bytes;
+     b.replaceChildren();const pic=add(b,'img');pic.alt='Открыть скриншот';pic.src=src;
+     b.onclick=()=>{photo.querySelector('img').src=src;photo.showModal()};b.onclick();
+    }catch{b.textContent='Ошибка загрузки · повторить'}finally{b.disabled=false}
+   };
+  }
+  if(!SERVICE){
+   const del=add(box,'button','Удалить локальную запись');
+   del.onclick=()=>{if(confirm('Удалить эту запись из браузера?')){localStorage.setItem(storage,JSON.stringify(local().filter(x=>x.id!==t.id)));load()}};
+  }
+ }
+}
+async function load(){
+ const rev=++revision;loading=true;failed=false;$('status').textContent='Загрузка…';render();
+ try{
+  const data=left?await json('departures.json'):SERVICE?await json(SERVICE):{items:local()};
+  if(rev!==revision)return;
+  if(left)events=data.reverse();
+  else{
+   if(!Array.isArray(data.items))throw Error();
+   topics=data.items;matches();
+  }
+  $('status').textContent=left?'По данным сверки состава':SERVICE?'Общие темы':'Только в этом браузере';
+ }catch{if(rev===revision){failed=true;$('status').textContent='Ошибка обновления'}}
+ finally{if(rev===revision){loading=false;render()}}
+}
+function drafts(){
+ const box=$('drafts'),list=box.querySelector('div');
+ list.replaceChildren();
+ const data=local();
+ box.hidden=left||!SERVICE||!data.length;
+ if(box.hidden)return;
+ for(const t of data){
+  const row=add(list,'div','','row');add(row,'span',t.title);
+  const review=add(row,'button','Открыть для публикации');
+  review.onclick=()=>{
+   clearImage();
+   for(const k of ['title','kind','text'])form.elements.namedItem(k).value=t[k];
+   form.elements.namedItem('names').value=t.names.join(', ');
+   if(t.photo){
+    image=t.photo;$('preview').querySelector('img').src='data:image/jpeg;base64,'+image;$('preview').hidden=false;
+   }
+   form.dataset.draft=t.id;matches();$('create').click();
+  }
+ }
+}
+function route(){
+ left=location.hash==='#left';
+ const title=left?'Вышли из гильдии':'Чёрный список';
+ $('heading').textContent=title;document.title=title+' · Сибирь';
+ drafts();$('create').hidden=$('kind').hidden=left;$('state').hidden=!left;
+ $('search').placeholder=left?'Найти ник или класс…':'Найти ник, тему или описание…';
+ $('search').value=$('state').value=$('kind').value='';
+ for(const a of document.querySelectorAll('.tabs a,.menu a')){
+  if(a.hash===(left?'#left':'#reports'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ }
+ $('note').textContent=left?'Выход из гильдии сам по себе не считается нарушением. Время показывает, когда изменение обнаружили при сверке, и может отличаться от времени выхода.':'Здесь игроки описывают игровые ситуации. Сообщения не проверены. Перед решением о приёме уточни обстоятельства у участников.';
+ load();
+}
+function clearImage(){
+ fileVersion++;image='';$('preview').hidden=true;$('preview').querySelector('img').removeAttribute('src');$('file').value='';$('send').disabled=false;
+}
+async function attach(f){
+ if(!f||busy)return;
+ clearImage();const version=fileVersion;
+ $('send').disabled=true;$('error').textContent='Подготовка скриншота…';
+ try{
+  if(!['image/jpeg','image/webp','image/png'].includes(f.type)||f.size>16*1024*1024)throw Error();
+  const pic=await createImageBitmap(f);
+  if(version!==fileVersion){pic.close();return}
+  const canvas=document.createElement('canvas');
+  let scale=Math.min(1,1920/Math.max(pic.width,pic.height));
+  for(let i=0;i<6;i++){
+   canvas.width=Math.max(1,Math.round(pic.width*scale));canvas.height=Math.max(1,Math.round(pic.height*scale));
+   canvas.getContext('2d').drawImage(pic,0,0,canvas.width,canvas.height);
+   const url=canvas.toDataURL('image/jpeg',.88-i*.045);
+   if(url.length<600000){image=url.split(',')[1];$('preview').querySelector('img').src=url;break}
+   scale*=.85;
+  }
+  pic.close();if(!image)throw Error();
+  $('preview').hidden=false;$('error').textContent='';
+ }catch{if(version===fileVersion)$('error').textContent='Выбери PNG, JPEG или WebP до 16 МБ.'}
+ finally{if(version===fileVersion)$('send').disabled=false}
+}
+$('category').replaceChildren(...Array.from($('kind').options).slice(1).map(o=>o.cloneNode(true)));
+$('create').onclick=()=>{
+ $('warning').textContent='Добавь ники или скриншот. Для поиска по нику впиши его текстом. Скрой личную переписку и реальные имена. '+(SERVICE?'Тема сразу станет видна всем в интернете.':'Локальная запись будет видна только тебе.');
+ $('send').textContent=SERVICE?'Опубликовать':'Сохранить локально';
+ editor.showModal();
+};
+$('file').onchange=e=>attach(e.target.files[0]);
+$('remove').onclick=clearImage;
+editor.onpaste=e=>{const f=e.clipboardData.files[0];if(f){e.preventDefault();attach(f)}};
+editor.ondragover=e=>{e.preventDefault();$('drop').classList.add('overfile')};
+editor.ondragleave=()=>$('drop').classList.remove('overfile');
+editor.ondrop=e=>{e.preventDefault();$('drop').classList.remove('overfile');attach(e.dataTransfer.files[0])};
+for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close();
+form.elements.namedItem('names').oninput=matches;
+editor.onclose=()=>{if(form.dataset.draft){delete form.dataset.draft;form.reset();clearImage();matches()}};
+editor.oncancel=e=>{if(busy)e.preventDefault()};
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy||$('send').disabled)return;
+ const t={...Object.fromEntries(new FormData(form)),names:names(),photo:image};t.title=t.title.trim();t.text=t.text.trim();
+ const error=$('error');error.textContent='';
+ if(!t.title||!t.text||/^[=+@-]/.test(t.title)||/^[=+@-]/.test(t.text)){error.textContent='Начни тему и описание со слов.';return}
+ if(!t.names.length&&!image){error.textContent='Укажи хотя бы один ник или прикрепи скриншот.';return}
+ if(t.names.length>12||!t.names.every(n=>/^[\p{L}][\p{L} ’'-]{0,47}$/u.test(n))){error.textContent='Укажи до 12 ников, каждый до 48 знаков. Разделяй запятой или новой строкой.';return}
+ busy=true;for(const c of form.elements)c.disabled=true;
+ try{
+  if(SERVICE){
+   const res=await json(SERVICE,t);if(!res.ok)throw Error();
+   if(form.dataset.draft){
+    localStorage.setItem(storage,JSON.stringify(local().filter(x=>x.id!==form.dataset.draft)));
+    delete form.dataset.draft;drafts();
+   }
+  }else{
+   t.time=new Date().toISOString();t.id=crypto.randomUUID();localStorage.setItem(storage,JSON.stringify([t,...local()]));
+  }
+  editor.close();form.reset();clearImage();$('search').value=$('kind').value='';await load();
+ }catch(e){error.textContent=e.name==='QuotaExceededError'?'В браузере нет места. Удали ненужные локальные записи.':e.message==='busy'?'Слишком много запросов. Повтори через минуту.':'Не удалось подтвердить сохранение. Проверь список перед повторной отправкой.'}
+ finally{busy=false;for(const c of form.elements)c.disabled=false}
+};
+$('search').oninput=$('state').onchange=$('kind').onchange=render;
+$('reload').onclick=load;
+window.addEventListener('hashchange',route);route();
+if(SERVICE)setInterval(()=>{if(!document.hidden&&!editor.open&&!photo.open&&!left&&!loading)load()},90000);

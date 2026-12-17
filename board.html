@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Чёрный список · Сибирь</title><link rel="icon" href="sibir.webp">
+<link rel="stylesheet" href="menu.css?v=board1"><link rel="stylesheet" href="board.css">
+<script defer src="board.js"></script></head><body>
+<div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html">Экипировка</a><a href="gear.html?view=raid">Рейд</a><a href="ustav.html">Устав</a><a href="board.html#reports">Чёрный список</a><a href="board.html#left">Вышли из ГИ</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div>
+<main>
+<div class="intro"><div><div class="over">Сибирь &nbsp; / &nbsp; WoW Forever · EU</div><h1 id="heading">Чёрный список</h1></div>
+<button class="gold" id="create">＋ Новая тема</button></div>
+<div class="tabs"><a href="#reports">Темы игроков</a><a href="#left">Вышли из гильдии</a></div>
+<p id="note"></p>
+<details id="drafts" hidden><summary>Мои локальные черновики</summary><div></div></details><div class="tools"><input type="search" id="search" aria-label="Поиск по нику или теме" placeholder="Найти ник, тему или описание…" autocomplete="off">
+<select id="kind" aria-label="Категория"><option value="">Все категории</option><option>Альянс · PvP</option><option>Группа</option><option>Рейд</option><option>Торговля</option><option>Другое</option></select>
+<select id="state" aria-label="Состояние"><option value="">Все выходы</option><option>Вне гильдии</option><option>Вернулись</option></select>
+<button id="reload">Обновить ↻</button></div>
+<div class="meta"><span id="count"></span><span id="status" role="status"></span></div>
+<div id="list"></div>
+</main>
+<dialog id="editor" aria-labelledby="caption">
+<form id="report">
+<div class="row"><h2 id="caption">Новая тема</h2><button type="button" class="close" aria-label="Закрыть">×</button></div>
+<label>Тема<input required maxlength="100" name="title" placeholder="Например, нападение в Степях"></label>
+<label>Категория<select name="kind" id="category"></select></label>
+<label>Ники персонажей<textarea name="names" rows="2" maxlength="600" placeholder="Через запятую или с новой строки"></textarea></label>
+<div id="matches"></div>
+<label>Что произошло<textarea required name="text" rows="4" maxlength="1600" placeholder="Где и когда это было? Опиши, что сделали игроки."></textarea></label>
+<label class="upload" id="drop">Прикрепить скриншот <small>Выбери файл, перетащи сюда или вставь через Ctrl + V</small>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+<div id="preview" hidden><img alt="Предпросмотр скриншота"><button type="button" id="remove">Убрать скриншот</button></div>
+<p class="hint" id="warning"></p>
+<div id="error" role="alert"></div>
+<div class="actions"><button type="button" class="close">Отмена</button><button type="submit" class="gold" id="send">Опубликовать</button></div>
+</form></dialog>
+<dialog id="photo"><button class="close" aria-label="Закрыть">×</button><img alt="Скриншот события"></dialog>
+</body></html>

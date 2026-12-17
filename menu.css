@@ -3,9 +3,10 @@
 .topin{width:min(1360px,92%);margin:auto;justify-content:space-between;gap:12px;min-height:74px}
 .topbar a{text-decoration:none;color:inherit}
 .topbar img{width:142px;display:block}
-.menu{align-self:stretch;gap:clamp(18px,3vw,54px)}
+.menu{align-self:stretch;gap:clamp(12px,2vw,36px)}
 .menu a{height:100%;display:flex;align-items:center;border-bottom:2px solid transparent;padding:0 2px}
 .menu a[aria-current],.topbar a:hover{color:#ffda92;border-color:#eab363}
 .topbar .discord{border:1px solid #5b6b83;border-radius:5px;padding:9px 18px;font-size:14px;color:#dfebff}
-@media(max-width:720px){.topin{flex-wrap:wrap;gap:0;padding-top:6px}.topbar img{width:108px}.menu{order:3;justify-content:space-between;width:100%;height:43px;gap:3px;font-size:14px}.topbar .discord{padding:7px 12px}}
+@media(max-width:1020px){.topin{flex-wrap:wrap;gap:0;padding-top:6px}.topbar img{width:108px}.menu{order:3;justify-content:space-between;width:100%;height:43px;gap:3px;font-size:14px}.topbar .discord{padding:7px 12px}}
 @media(max-width:360px){.menu{font-size:12px}}
+@media(max-width:680px){.topbar .menu{display:grid;grid-template-columns:repeat(3,1fr);height:78px;gap:0 3px}.topbar .menu a{justify-content:center;text-align:center;font-size:clamp(11px,3.3vw,14px)}}

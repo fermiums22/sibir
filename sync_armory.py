@@ -102,6 +102,20 @@ def confirmed_departures(players, results):
     return removed
 
 
+def update_history(history, players, removed, results, stamp):
+    """Deduplicate stale listings and mark confirmed returns without erasing exits."""
+    away = {event['key']: event for event in history if not event.get('returned')}
+    for player in players:
+        key = player['key']
+        if key in removed:
+            if key not in away:
+                history.append(dict(key=key, name=player['name'], slug=player['slug'],
+                                    level=player['level'], detected=stamp))
+        elif key in away and isinstance(results.get(key), dict):
+            away[key]['returned'] = stamp
+    return history
+
+
 def save_verified(roster, previous, results):
     removed = confirmed_departures(roster['players'], results)
     output = {}
@@ -117,9 +131,14 @@ def save_verified(roster, previous, results):
             output[key] = r
     if not output:
         raise RuntimeError('No armory profiles available')
+    stamp = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    log = Path('departures.json')
+    history = json.loads(log.read_bytes()) if log.exists() else []
+    update_history(history, roster['players'], removed, results, stamp)
+    log.write_text(json.dumps(history, ensure_ascii=False, indent=2), 'utf8')
     if removed:
         roster['players'] = [p for p in roster['players'] if p['key'] not in removed]
-        roster['stamp'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
+        roster['stamp'] = stamp
         Path('guild.json').write_text(json.dumps(roster, ensure_ascii=False, separators=(',', ':')), 'utf8')
     FILE.write_text(json.dumps(output, ensure_ascii=False, separators=(',', ':')), 'utf8')
     print('Official profiles', len(output), 'reputation', sum('reputation' in v for v in output.values()))
