@@ -3,18 +3,19 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>СИБИРЬ · Гильдия Орды в WoW Forever</title>
 <script>function legacyRoute(){if(/^#(?:\d+-\d+|onyxia)$/.test(location.hash))location.replace('gear.html'+location.hash)}window.addEventListener('hashchange',legacyRoute);legacyRoute()</script>
-<link rel="icon" href="sibir.webp"><link rel="preload" as="image" href="camp-banner.webp"><link rel="stylesheet" href="menu.css?v=links2">
+<link rel="icon" href="sibir.webp"><link rel="preload" as="image" href="camp-victory.webp"><link rel="stylesheet" href="menu.css?v=links2">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#080f19;color:#edf4fc;font:16px/1.5 "Segoe UI",sans-serif}
 a{color:inherit;text-decoration:none}
-main{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(410px,calc(100svh - 222px),46vw)}
-.scene{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080f19 0%,transparent 19%),linear-gradient(90deg,#030b15b0,transparent 58%),url(camp-banner.webp) 100% 42% /cover no-repeat}
+main{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:clamp(max(410px,44vw),calc(100svh - 222px),46vw)}
+.scene{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080f19 0%,transparent 6%),linear-gradient(90deg,#030b15b0,transparent 58%),url(camp-victory.webp) 100% 85% /cover no-repeat}
 .content,.quick{width:min(1360px,90%);margin:auto}
 .content{padding:54px 0 70px;text-shadow:0 3px 12px #020810}
 .kicker{font-size:13px;font-weight:700;letter-spacing:3.5px;color:#f1c47f;display:flex;align-items:center;gap:14px;text-transform:uppercase}
 .kicker:before{content:"";width:46px;height:1px;background:#d6a659}
 h1{font:normal clamp(76px,8.5vw,142px)/1.13 Georgia,serif;letter-spacing:.055em;margin:12px 0 8px;color:#fff0d4;background:linear-gradient(#fff9ee 22%,#edbb75 93%);background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.motto{display:block;color:#ffdfa3;font:normal clamp(20px,2vw,32px)/1.35 Georgia,serif;margin-bottom:5px}
 p{font-size:clamp(18px,1.44vw,23px);line-height:1.55;margin:0;color:#e7eef8}
 .actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
 .actions a{background:#071526dc;border:1px solid #94a5b6;border-radius:5px;padding:15px 23px;font-weight:650;font-size:16px;text-shadow:none;transition:filter .15s,transform .15s}
@@ -28,19 +29,19 @@ p{font-size:clamp(18px,1.44vw,23px);line-height:1.55;margin:0;color:#e7eef8}
 .quick svg{width:36px;flex:none;stroke:#e8bc78;stroke-width:1.35;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .quick b{display:block;font:22px/1.3 Georgia,serif;color:#f6e8d1;margin-bottom:4px}
 .quick small{color:#b6c7d9;font-size:15px}
-@media(min-aspect-ratio: 21/10) and (min-width:1020px){main{min-height:41vw}}
+@media(min-aspect-ratio: 21/10) and (min-width:1020px){main{min-height:44vw}}
 @media(max-aspect-ratio: 8/5) and (min-width:851px){main{min-height:46vw}.scene{background-position:right center}}
 @media(max-width:1100px){.quick a{padding:0 5%;gap:12px}.quick b{font-size:19px}.quick small{font-size:13px}.quick svg{width:29px}.actions a{padding:14px}.content{padding:36px 0}p{font-size:17px}}
-@media(max-width:850px){main{display:block;min-height:0;padding-top:min(71vw,450px)}.scene{height:min(79vw,500px);background:linear-gradient(0deg,#080f19 0%,transparent 35%),url(camp-banner.webp) right center/cover no-repeat}.content{text-align:center;padding:0 0 32px}.kicker,.actions{justify-content:center}.kicker:before{display:none}.kicker{font-size:11px;letter-spacing:2.5px}h1{font-size:clamp(49px,13vw,78px);margin:7px 0}p{font-size:16px}.actions{margin-top:22px;gap:8px}.actions a{font-size:14px;padding:13px 10px}.quick{grid-template-columns:1fr}.quick a,.quick a:first-child,.quick a:last-child{padding:15px 0;margin:0;border-right:none;border-bottom:1px solid #283749;gap:16px}.quick a:last-child{border:0}.quick b{margin-bottom:0}.quick small{font-size:14px}}
+@media(max-width:850px){main{display:block;min-height:0;padding-top:min(80vw,510px)}.scene{height:min(79vw,500px);background:linear-gradient(0deg,#080f19 0%,transparent 6%),url(camp-victory.webp) right center/cover no-repeat}.content{text-align:center;padding:0 0 32px}.kicker,.actions{justify-content:center}.kicker:before{display:none}.kicker{font-size:11px;letter-spacing:2.5px}h1{font-size:clamp(49px,13vw,78px);margin:7px 0}p{font-size:16px}.actions{margin-top:22px;gap:8px}.actions a{font-size:14px;padding:13px 10px}.quick{grid-template-columns:1fr}.quick a,.quick a:first-child,.quick a:last-child{padding:15px 0;margin:0;border-right:none;border-bottom:1px solid #283749;gap:16px}.quick a:last-child{border:0}.quick b{margin-bottom:0}.quick small{font-size:14px}}
 @media(max-width:380px){.actions a{width:100%}}
 @media(prefers-reduced-motion:no-preference){.content{animation:appear .5s ease-out}.scene{animation:dawn .8s ease-out}@keyframes appear{from{opacity:.35;transform:translateY(10px)}}@keyframes dawn{from{opacity:.5}}}
 </style></head>
 <body><div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html" aria-current="page">Главная</a><a href="gear.html">Экипировка</a><a href="gear.html?view=raid">Рейд</a><a href="ustav.html">Устав</a><a href="board.html#reports">Таёжный розыск</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div>
-<main><div class="scene" role="img" aria-label="Ырога Синяк с парными клинками стоит во главе отряда. Шамче Провидец, Harry Dotterv и Моно Кун сидят у костра под чёрным знаменем с белым волком и красной цепью. Над крепостью кружит дракон."></div>
+<main><div class="scene" role="img" aria-label="Ырога Синяк с парными клинками стоит во главе отряда. Шамче Провидец, Harry Dotterv и Моно Кун сидят у костра под чёрным знаменем с белым волком и красной цепью. Перед отрядом в снегу лежат двое павших воинов Альянса. Над крепостью кружит дракон."></div>
 <div class="content">
 <div class="kicker"><a class="realm" href="https://worldofwarcraft.blizzard.com/ru-ru/forever/eu/armory/guild/с-и-б-и-р-ь" target="_blank" rel="noopener noreferrer">Гильдия Орды ↗</a> · <a class="realm" href="https://worldofwarcraft.blizzard.com/ru-ru/forever/eu/armory/" target="_blank" rel="noopener noreferrer">WoW Forever ↗</a></div>
 <h1>СИБИРЬ</h1>
-<p>Собираем 40 бойцов на Ониксию.<br>Проверь свой комплект и вставай в строй!</p>
+<p><strong class="motto">Своих не бросаем. За Сибирь!</strong>Собираем 40 бойцов на Ониксию.</p>
 <div class="actions"><a class="gold" href="gear.html?find=1">Найти персонажа</a><a href="gear.html?view=raid">Готовность рейда</a></div>
 </div></main>
 <div class="quick">
