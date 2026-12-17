@@ -227,12 +227,23 @@ html{scrollbar-gutter:stable}
  .itemGS{font-size:11px!important}
 }
 </style>
-<main><header><h1>С И Б И Р Ь <small>Орда &nbsp; / &nbsp; WoW Forever</small></h1><button id="onyOpen" aria-haspopup="dialog"></button>
+<link rel="icon" href="sibir.png">
+<style>
+header h1.guildLogo{display:flex;align-items:center;gap:12px}
+.guildLogo img{display:block;width:168px;height:auto;filter:drop-shadow(0 3px 6px #0009)}
+.guildLogo small{margin:0;font:14px/1.5 "Segoe UI",sans-serif;text-align:left;color:#b5c9da}
+.guildLogo b{color:#f3ce91;font-weight:600}
+#guildLinks{border-top:1px solid #394858;margin:16px 0 4px;padding:16px 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 26px;font-size:14px}
+#guildLinks a{color:#c3d3e2}
+#guildLinks a:first-child{color:#ffd48b;font-weight:600}
+#guildLinks a:hover,#guildLinks a:focus-visible{text-decoration:underline;color:#ffe9bc}
+@media(max-width:620px){.guildLogo img{width:142px}#guildLinks{gap:12px 18px}}
+</style><main><header><h1 class="guildLogo"><img src="sibir.png" alt="СИБИРЬ" width="1946" height="812"><small><b>Орда</b><br>WoW Forever</small></h1><button id="onyOpen" aria-haspopup="dialog"></button>
 <div id="searchbox"><input id="query" type="search" autocomplete="off" placeholder="Поиск по 11 536 вещам · название" aria-label="Найти вещь"><div id="hits"></div></div></header>
 <div id="panel"><input type="search" id="filter" placeholder="Ник или класс" aria-label="Поиск по гильдии"><select id="members" aria-label="Состав С И Б И Р Ь"></select><select id="period" aria-label="Снимок экипировки"><option value="latest">Выгрузка 15.12</option><option value="armory">Из игры</option><option value="yesterday">База 14.12</option></select></div><div id="status"></div><nav id="classes"></nav><div class="bar"><div class="choices" id="specs"></div><div class="choices" id="variants"></div><div class="choices" id="phases"></div></div><div id="note"></div>
 <section class="board"><div class="layout"><div class="side" id="left"></div><div class="hero"><h2 id="heading"></h2><a id="player" target="_blank" rel="noopener"></a><div class="frame"><div id="bounds"><img id="art" alt=""></div></div><div class="score">Общий ГС<strong id="total"></strong></div></div><div class="side" id="right"></div></div><div class="weapons" id="weapons"></div></section>
 <div class="foot"><span id="info"></span><a id="guide" target="_blank" rel="noopener">Гайд Wowhead ↗</a></div>
-<div class="foot"><span>Модель из последнего профиля · ГС рассчитан по вещам (TacoTip) · Даты профилей указаны у персонажей &nbsp; * Перевод с английского</span><a id="source" target="_blank" rel="noopener">Профиль персонажа ↗</a></div><div id="syncInfo"><span id="guildStamp"></span><span id="syncText"></span><button id="syncNow">Обновить данные ↻</button></div></main><dialog id="kit" aria-labelledby="kitTitle">
+<div class="foot"><span>Модель из последнего профиля · ГС рассчитан по вещам (TacoTip) · Даты профилей указаны у персонажей &nbsp; * Перевод с английского</span><a id="source" target="_blank" rel="noopener">Профиль персонажа ↗</a></div><div id="syncInfo"><span id="guildStamp"></span><span id="syncText"></span><button id="syncNow">Обновить данные ↻</button></div><footer id="guildLinks"><a href="ustav.html">Устав гильдии</a><a href="ustav.html#entry">Доступ в рейд</a><a href="ustav.html#loot">Распределение добычи</a><a href="ustav.html#terms">Термины</a></footer></main><dialog id="kit" aria-labelledby="kitTitle">
 <div hidden><select id="kSpec"></select><input id="kLevel" type="number" min="1" max="60" readonly><select id="basis"></select></div>
 <div class="kbody">
 <div id="kGrid"></div>
