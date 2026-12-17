@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ониксия · Тактика по ролям | Сибирь</title>
+<link rel="icon" href="sibir.webp"><link rel="stylesheet" href="menu.css?v=history1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 34% 10%,#1b3143,transparent 58%),#090f19;color:#edf2fa;font:16px/1.45 "Segoe UI",sans-serif}
+main{width:min(1120px,94%);margin:24px auto}a{color:#ffda92;text-underline-offset:4px}h1,h2{font:normal clamp(30px,4vw,47px)/1.15 Georgia,serif;color:#ffdfa3;margin:0}h2{font-size:clamp(24px,3vw,34px)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header nav,footer{font-size:14px}header a{margin-right:12px}small,.muted,footer{color:#adc0d3}small{font-size:13px}
+button{color:#e2ecf6;border:1px solid #405065;border-radius:7px;background:#152233;font:600 15px "Segoe UI",sans-serif;cursor:pointer;padding:11px 12px}
+button:hover,button[aria-pressed=true]{background:#403324;color:#ffdd9e;border-color:#cf9946}button:disabled{opacity:.45;cursor:default}
+#tabs,#roles,.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#tabs{margin:18px 0 12px}#tabs small{margin-left:10px;font-weight:400}
+.stage{display:grid;grid-template-columns:46% 54%;border:1px solid #495568;border-radius:14px;background:#101b29;overflow:hidden}
+.map{background:radial-gradient(ellipse,#4a2d23,#180f17 72%);display:grid;place-items:center}
+svg{display:block;width:100%;height:auto;max-height:550px}svg text{font:bold 13px "Segoe UI",sans-serif;fill:white;paint-order:stroke;stroke:#140e12;stroke-width:4px;stroke-linejoin:round;text-anchor:middle}
+.panel{padding:clamp(14px,2.4vw,30px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+#roles{grid-template-columns:repeat(4,1fr);gap:5px}#roles button{padding:9px 0;color:var(--tone);font-size:14px}#roles button[aria-pressed=true]{border-color:var(--tone);background:#25364a}
+#dots{display:flex;gap:4px}#dots button{position:relative;flex:1;background:none;border:0;padding:10px 0}#dots button:after{content:'';display:block;background:#39485a;border-radius:4px;height:5px}#dots .past:after{background:#91713c}#dots [aria-current]:after,#dots button:hover:after{background:#ffc973}
+#brief,#task{margin:0}#brief{min-height:4.35em}#task{padding:12px 14px;background:#192739;border-left:3px solid var(--tone);min-height:6.5em;border-radius:4px}#task strong{color:var(--tone)}
+#cue{color:#ffd593;font-weight:600}.buttons{grid-template-columns:1fr 1.5fr 1fr}.buttons button{padding:11px 3px}#play{background:#ffcf80;color:#261c10}
+footer{padding:17px 0;border-top:1px solid #334455;margin-top:18px}footer p{margin:0}
+#units g,#boss{transition:transform .75s ease,opacity .25s}#units circle{stroke:#121923;stroke-width:2}#units text{font-size:14px;stroke:none;fill:#0c1323}
+@media(max-width:780px){main{margin:14px auto}.stage{grid-template-columns:1fr}.panel{gap:9px}svg{height:clamp(240px,37svh,395px)}#tabs{margin:12px 0 8px;gap:4px}#tabs small{display:block;margin:4px 0 0}#tabs button{padding:7px 2px;font-size:13px}#brief,#task{min-height:0;font-size:15px}.buttons button{font-size:14px}svg text{font-size:16px}#units text{font-size:16px}#dots button{padding:6px 0}header{gap:6px}.row{font-size:14px}#roles button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#units g,#boss{transition:none}}
+</style></head>
+<body><div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html">Экипировка</a><a href="gear.html?view=raid" aria-current="page">Рейд</a><a href="ustav.html">Устав</a><a href="chronicle.html">Летопись</a><a href="board.html#reports">Таёжный розыск</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div>
+
+<main>
+<header><h1>Логово Ониксии</h1><nav><a href="gear.html?view=raid">Состав на 40</a><a href="ustav.html#onyxia">Допуск в рейд</a></nav></header>
+<div id="tabs" role="group" aria-label="Фаза боя"><button>1 · На земле <small>100–65%</small></button><button>2 · В воздухе <small>65–40%</small></button><button>3 · Посадка <small>40–0%</small></button></div>
+<div class="stage">
+<div class="map">
+<svg viewBox="0 0 460 480" role="img" aria-labelledby="desc">
+<title id="desc">Схема логова, вход снизу</title>
+<defs>
+<radialGradient id="stone"><stop stop-color="#513f3c"/><stop offset="1" stop-color="#2a2126"/></radialGradient>
+<pattern id="eggs" width="21" height="25" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><ellipse cx="10" cy="12" rx="6" ry="9" fill="#935138" stroke="#dc8552"/><ellipse cx="9" cy="9" rx="2" ry="3" fill="#ffc16b"/></pattern>
+<path id="nest" d="M66 189 Q31 214 48 303 Q58 357 138 401 L118 346 Q75 295 88 209Z" fill="url(#eggs)" stroke="#b2633e" stroke-width="2"/>
+<path id="wing" d="M-5 -14 L-34 -39 -57 -23 -64 10 -44 4 -34 22 -21 16 -9 30Z" fill="#725493" stroke="#d3acec" stroke-width="1.7"/>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#71ffd2"/></marker>
+<clipPath id="room"><path id="floor" d="M194 448 L189 408 Q69 370 87 221 L90 143 Q106 32 230 32 Q354 32 370 143 L373 221 Q391 370 271 408 L266 448Z"/></clipPath>
+</defs>
+<use href="#floor" fill="url(#stone)" stroke="#936448" stroke-width="7"/>
+<use href="#nest"/><use href="#nest" transform="translate(460 0) scale(-1 1)"/>
+<g fill="none" stroke="#ca9661" opacity=".17" stroke-dasharray="4 7"><circle cx="230" cy="215" r="115"/><circle cx="230" cy="215" r="62"/><path d="M230 32V440M90 215H370"/></g>
+<text x="230" y="21">Дальняя стена</text><text x="230" y="470">Вход</text><text x="51" y="264">Яйца</text><text x="409" y="264">Яйца</text>
+<g id="hazard" clip-path="url(#room)"></g>
+<g id="boss"><g><use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+<path d="M0 78Q-5 57 -8 34L-13 6 -7 -28 -14 -44 -7 -41 0 -57 7 -41 14 -44 7 -28 13 6 8 34Z" stroke="#dec4f5" stroke-width="2" fill="#38284e"/><path d="M0 -47 L0 46" stroke="#b98eda" stroke-width="3" stroke-dasharray="5 4"/><path d="M-5 -40h3m4 0h3" stroke="#ffaf43" stroke-width="4"/></g></g>
+<g id="units"></g><g id="notes"></g>
+</svg></div>
+<div class="panel">
+<div id="roles" role="group" aria-label="Выбери свою роль"></div>
+<div><div class="row"><span id="cue"></span><small id="count"></small></div><div id="dots"></div></div>
+<h2 id="heading" aria-live="polite"></h2>
+<p id="brief"></p><p id="task"></p>
+<div class="buttons"><button id="prev">← Назад</button><button id="play">▶ Весь бой</button><button id="next">Далее →</button></div>
+</div></div>
+<p class="muted">Вход снизу. Значки показывают позиции групп, один значок может обозначать несколько игроков. Стороны и цели назначает РЛ.</p>
+<footer><p>По мотивам <a href="https://www.instagram.com/reel/DhAm-J9BqBk/" target="_blank" rel="noopener noreferrer">ролика TsadK ↗</a> · <a href="https://www.icy-veins.com/wow-forever/onyxia-boss-guide" target="_blank" rel="noopener noreferrer">Тактика Icy Veins ↗</a></p><a id="share" href="#1">Ссылка на этот шаг</a></footer>
+</main><script src="onyxia.js"></script></body></html>
