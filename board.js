@@ -1,5 +1,5 @@
 'use strict';
-const SERVICE='';
+const SERVICE='https://script.google.com/macros/s/AKfycbxoIFt6QULFsY6qKD95ne5L6WTRLQDTjmfDls5u8o_SnDBqhSeDGhVRCOf18X511ea1/exec';
 const $=id=>document.getElementById(id);
 const form=$('report'), editor=$('editor'), photo=$('photo');
 const classes={warrior:'Воин',paladin:'Паладин',hunter:'Охотник',rogue:'Разбойник',priest:'Жрец',shaman:'Шаман',mage:'Маг',warlock:'Чернокнижник',druid:'Друид'};
