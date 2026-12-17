@@ -3,8 +3,8 @@ const statNames={health:'Здоровье',mana:'Мана',energy:'Энерги�
 function showArmory(person){
  const root=document.getElementById('armory');
  const key=person?.key;
- if(visibleProfile===key&&root.childElementCount)return;
- visibleProfile=key;root.replaceChildren();root.hidden=!person;
+ if(person && visibleProfile===person && root.childElementCount)return;
+ visibleProfile=person;root.replaceChildren();root.hidden=!person;
  if(!person)return;
  function add(parent,tag,text,cls){
   const n=document.createElement(tag);if(cls)n.className=cls;
@@ -16,15 +16,18 @@ function showArmory(person){
  function link(to,label,addr){
   const a=add(to,'a',label+' ↗');a.href=addr;a.target='_blank';a.rel='noopener noreferrer';
  }
- link(bar,'Открыть в Blizzard',url);
+
  const tabs=add(root,'div','','armtabs');
  const content=add(root,'div','','armcontent');content.hidden=true;
- const missing=()=>{info.textContent=person.level<10?'Blizzard показывает персонажей с 10-го уровня.':'Нет подтверждённых данных Blizzard для этого персонажа.'};
+ const missing=()=>{if(person.link)link(bar,'Out of Games',person.link);info.textContent=person.level<10?'Blizzard показывает персонажей с 10-го уровня.':'Нет подтверждённых данных Blizzard для этого персонажа.'};
  if(!key){missing();return}
  if(!officialRequest)officialRequest=fetch('armory.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{officialRequest=null;return {}});
  officialRequest.then(db=>{
   if(!bar.isConnected)return;
   const r=db[key];if(!r){missing();return}
+  person.verifiedUrl=url;
+  link(bar,'Открыть в Blizzard',url);
+  for(const id of ['player','source'])document.getElementById(id).href=url;
   const dt=t=>new Date(t).toLocaleDateString('ru-RU');
   const spec=r.specs.filter(b=>b.active!==false&&b.points>0).map(b=>b.name+' '+b.points).join(' / ');
   const fmt=n=>n==null?'—':Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});

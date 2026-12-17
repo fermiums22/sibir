@@ -109,7 +109,7 @@ function memberPanel(){
  const snapshot=member.latest;
  const picture=member;
  el('heading').textContent=cls.name+' · '+(snapshot?.level||member.level)+' ур.';
- el('player').href=el('source').href=snapshot?.link||member.link;
+ el('player').href=el('source').href=member.verifiedUrl||snapshot?.link||member.link;
  el('player').textContent=member.name+' · '+member.race+' ↗';
  el('art').src=picture.art||cls.icon;
  el('art').alt=member.name;
@@ -929,7 +929,7 @@ function selectLinkedPlayer(){
  const requested=queryParams.get('player');
  if(!requested||raidPage)return;
  const match=members.find(p=>p.name===requested);
- if(match){chooseMember(match);queryParams.delete('player')}
+ if(match){chooseMember(match,data[a]?.slug===match.slug?data[a].builds[b]:undefined);queryParams.delete('player')}
 }
 selectLinkedPlayer();render();drawRaid();
 

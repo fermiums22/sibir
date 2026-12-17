@@ -15,7 +15,7 @@ header{border-bottom:1px solid #374957;color:#afc5d8}
 a{color:#efc57f;text-decoration:none}
 a:hover,a:focus-visible{text-decoration:underline;color:#ffe4ad}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:34px 0}
-.hero img{width:37%;filter:drop-shadow(0 10px 12px #02091388)}
+.hero .homeLogo{width:37%;filter:drop-shadow(0 10px 12px #02091388)}
 h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.2;color:#ffdfa3;margin:0}
 h1{font-size:clamp(34px,5vw,58px);margin:7px 0 12px}
 .hero small,nav small{font-size:12px;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:#94cadf}
@@ -41,7 +41,7 @@ dl div{display:grid;grid-template-columns:135px 1fr;gap:12px;padding:12px 0;bord
 dt{font-weight:600}dd{margin:0}
 footer{border-top:1px solid #374957;margin-top:18px;padding-bottom:40px}
 @media(max-width:800px){.layout{display:block}nav{position:static;grid-template-columns:1fr 1fr;margin-bottom:18px;padding:0}nav small{display:none}.hero{padding:22px 0}nav a{font-size:14px;padding:6px 9px}}
-@media(max-width:560px){body{font-size:16px}.hero{flex-direction:column-reverse;text-align:center;gap:7px}.hero img{width:210px}dl div{display:block}header{font-size:13px}dt{margin-bottom:3px}}
+@media(max-width:560px){body{font-size:16px}.hero{flex-direction:column-reverse;text-align:center;gap:7px}.hero .homeLogo{width:210px}dl div{display:block}header{font-size:13px}dt{margin-bottom:3px}}
 article a,dialog a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c49d6077}
 a.term{color:#a7dafa;text-decoration:dotted underline #749fba;text-underline-offset:4px}
 a.term:hover,a.term:focus-visible{color:#ffdc95}
@@ -71,11 +71,11 @@ dt .number{display:inline-block;min-width:42px}
 .rule:has(.number:target),dl div:has(.number:target){background:#304155;outline:1px solid #956e3d}
 @media(max-width:560px){nav a{font-size:13px;padding:6px}.rule{gap:4px}section{padding:16px}}
 </style>
-<link rel="stylesheet" href="menu.css?v=board1"></head>
+<link rel="stylesheet" href="menu.css?v=links2"></head>
 <body id="top">
-<div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html">Экипировка</a><a href="gear.html?view=raid">Рейд</a><a href="ustav.html" aria-current="page">Устав</a><a href="board.html#reports">Чёрный список</a><a href="board.html#left">Вышли из ГИ</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div>
+<div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html">Экипировка</a><a href="gear.html?view=raid">Рейд</a><a href="ustav.html" aria-current="page">Устав</a><a href="board.html#reports">Чёрный список</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div>
 <main>
-<div class="hero"><div><small>Сибирь &nbsp; / &nbsp; WoW Forever</small><h1>Устав гильдии</h1><p>Жизнь гильдии, звания и правила рейдов</p></div><img src="sibir.webp" alt="Медведь и надпись СИБИРЬ"></div>
+<div class="hero"><div><small><a class="realm" href="./index.html">Сибирь</a> &nbsp; / &nbsp; <a class="realm" href="https://worldofwarcraft.blizzard.com/ru-ru/forever/eu/armory/" target="_blank" rel="noopener noreferrer">WoW Forever ↗</a></small><h1>Устав гильдии</h1><p>Жизнь гильдии, звания и правила рейдов</p></div><a class="homeLogo" href="./index.html" aria-label="На главную"><img style="display:block;width:100%" src="sibir.webp" alt="Сибирь"></a></div>
 <div class="layout">
 <nav aria-label="Разделы устава"><small>Содержание</small><a href="#camp">1. Атмосфера у костра</a><a href="#taiga">2. Законы тайги</a><a href="#events">3. Рейды и БГ</a><a href="#ranks">4. Звания гильдии</a><a href="#general">5. Подготовка к рейду</a><a href="#entry">6. Доступ в рейд</a><a href="#loot">7. Распределение добычи</a><a href="#terms">8. Термины</a></nav>
 <article>

@@ -43,7 +43,13 @@ function render(){
  for(const t of rows){
   const box=add(list,'article'), row=add(box,'div','','row');
   if(left){
-   add(row,'h3',t.name);add(row,'span',t.returned?'Вернулся':'Вне гильдии','label');
+   const title=add(row,'h3');
+   if(t.key){
+    const player=add(title,'a',t.name+' ↗','realm');
+    player.href=t.returned?'gear.html?player='+encodeURIComponent(t.name):'https://worldofwarcraft.blizzard.com/ru-ru/forever/eu/armory/character/'+encodeURIComponent(t.key);
+    if(!t.returned){player.target='_blank';player.rel='noopener noreferrer'}
+   }else title.textContent=t.name;
+   add(row,'span',t.returned?'Вернулся':'Вне гильдии','label');
    add(box,'p',(classes[t.slug]||t.slug)+' · '+t.level+' ур. при выходе');
    add(box,'time','Выход подтверждён '+date(t.detected)+(t.returned?' · Возвращение подтверждено '+date(t.returned):''));
    continue;
@@ -116,7 +122,7 @@ function route(){
  drafts();$('create').hidden=$('kind').hidden=left;$('state').hidden=!left;
  $('search').placeholder=left?'Найти ник или класс…':'Найти ник, тему или описание…';
  $('search').value=$('state').value=$('kind').value='';
- for(const a of document.querySelectorAll('.tabs a,.menu a')){
+ for(const a of document.querySelectorAll('.tabs a')){
   if(a.hash===(left?'#left':'#reports'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
  }
  $('note').textContent=left?'Выход из гильдии сам по себе не считается нарушением. Время показывает, когда изменение обнаружили при сверке, и может отличаться от времени выхода.':'Здесь игроки описывают игровые ситуации. Сообщения не проверены. Перед решением о приёме уточни обстоятельства у участников.';
