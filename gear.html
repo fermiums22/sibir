@@ -237,7 +237,6 @@ html{scrollbar-gutter:stable}
  .itemGS{font-size:11px!important}
 }
 </style>
-<link rel="stylesheet" href="raid-guides.css">
 <link rel="icon" href="sibir.webp">
 <style>
 header h1.guildLogo{display:flex;align-items:center;gap:12px}
@@ -253,6 +252,8 @@ header h1.guildLogo{display:flex;align-items:center;gap:12px}
 .raid-page #equipment{display:none}
 .raid-page #ony{display:block}
 #ony .otop{position:static;padding:18px}
+#ony #guides{display:inline-block;padding:10px 15px;border:1px solid #bd914e;border-radius:6px;color:#ffdd97;background:#392f21;font-weight:600;text-decoration:none}
+#ony #guides:hover,#ony #guides:focus-visible{background:#ffda92;color:#1b150c}
 .raid-page #oRows{max-height:none;overflow:visible}
 </style><link rel="stylesheet" href="armory.css"><div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html" aria-current="page">Экипировка</a><a href="gear.html?view=raid">Рейд</a><a href="ustav.html">Устав</a><a href="chronicle.html">Летопись</a><a href="board.html#reports">Таёжный розыск</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div><main id="equipment"><header><h1>Экипировка</h1><button id="onyOpen"></button>
 <div id="searchbox"><input id="query" type="search" autocomplete="off" placeholder="Поиск по 11 536 вещам · название" aria-label="Найти вещь"><div id="hits"></div></div></header>
@@ -271,13 +272,7 @@ header h1.guildLogo{display:flex;align-items:center;gap:12px}
 <div class="kbody"><input type="search" id="kSearch" placeholder="Название на русском или английском" aria-label="Поиск по слоту">
 <div class="kline"><small id="kFound"></small><button id="kEmpty">Снять вещь</button></div><div id="kList"></div><small>Проверяем класс, уровень, тип и слот. Таланты, навыки, репутация и доступность добычи могут отличаться. «Оценка» — данные Classic. <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noreferrer">WoW Forever KB</a> · <a href="https://github.com/foreverfraddons/forever-db/tree/main/ForeverDB_Locales" target="_blank" rel="noreferrer">ForeverDB · названия ruRU, GPLv3</a></small></div></dialog>
 <main id="ony" aria-labelledby="onyTitle">
-<nav class="raid-guides" id="guides" aria-label="Анимированные гайды по рейдам">
-<div><a href="https://wowfguides.com/" target="_blank" rel="noopener noreferrer">3D-гайды по рейдам ↗</a><small>WoWF Guides · озвучка на английском</small></div>
-<a href="https://wowfguides.com/hyjal-summit/#map" target="_blank" rel="noopener noreferrer">Hyjal Summit ↗<small>Карта и выбор босса</small></a>
-<a href="https://wowfguides.com/barrow-deeps/#map" target="_blank" rel="noopener noreferrer">Barrow Deeps ↗<small>Карта и выбор босса</small></a>
-<a href="https://wowfguides.com/onyxias-lair/" target="_blank" rel="noopener noreferrer">Логово Ониксии ↗<small>Бой по шагам</small></a>
-</nav>
-<div class="otop"><h2 id="onyTitle">Логово Ониксии <span>· 40</span></h2><a href="onyxia.html" style="color:#ffda92;font-weight:600">Тактика по ролям →</a><a href="ustav.html#onyxia">Как получить допуск ↗</a></div>
+<div class="otop"><h2 id="onyTitle">Логово Ониксии <span>· 40</span></h2><a href="onyxia.html" style="color:#ffda92;font-weight:600">Тактика по ролям →</a><a href="ustav.html#onyxia">Как получить допуск ↗</a><a id="guides" href="https://wowfguides.com/" target="_blank" rel="noopener noreferrer">3D-гайды по рейдам ↗</a></div>
 <div class="obody">
 <div class="raidSources"><button id="planView">На рейд</button><button id="gameView">Из игры</button></div><div class="oline"><b id="oCount"></b><label>Порог от ГС пререйда <select id="oLimit"><option value="85">85%</option><option value="90">90%</option><option value="92" selected>92%</option><option value="95">95%</option><option value="100">100%</option></select></label></div>
 <div id="oBar"></div><div id="oCards"></div>
