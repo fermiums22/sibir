@@ -1,0 +1,9 @@
+
+.raid-guides{display:grid;grid-template-columns:1.35fr repeat(3,1fr);align-items:center;gap:10px;padding:14px 18px;background:linear-gradient(110deg,#1b3444,#111d2c);border-bottom:1px solid #405369;scroll-margin-top:12px}
+.raid-guides a,#ony .raid-guides a{color:#ffdc99;font:600 16px/1.35 "Segoe UI",sans-serif;text-decoration:none}
+.raid-guides small{display:block;color:#bcd0df;font:400 13px/1.4 "Segoe UI",sans-serif;margin-top:3px}
+.raid-guides>a{background:#101d2d;border:1px solid #43596e;border-radius:7px;padding:10px 12px}
+.raid-guides>a:hover,.raid-guides>a:focus-visible{background:#243c50;border-color:#ffc462}
+.raid-guides div a:hover{text-decoration:underline}
+@media(max-width:920px){.raid-guides{grid-template-columns:repeat(3,1fr)}.raid-guides div{grid-column:1/-1}}
+@media(max-width:650px){.raid-guides{grid-template-columns:1fr;padding:12px;gap:6px}.raid-guides>a{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px}.raid-guides>a small{text-align:right;font-size:12px;max-width:42%}}
