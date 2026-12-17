@@ -23,13 +23,33 @@ footer{padding:17px 0;border-top:1px solid #334455;margin-top:18px}footer p{marg
 #units g,#boss{transition:transform .75s ease,opacity .25s}#units circle{stroke:#121923;stroke-width:2}#units text{font-size:14px;stroke:none;fill:#0c1323}
 @media(max-width:780px){main{margin:14px auto}.stage{grid-template-columns:1fr}.panel{gap:9px}svg{height:clamp(240px,37svh,395px)}#tabs{margin:12px 0 8px;gap:4px}#tabs small{display:block;margin:4px 0 0}#tabs button{padding:7px 2px;font-size:13px}#brief,#task{min-height:0;font-size:15px}.buttons button{font-size:14px}svg text{font-size:16px}#units text{font-size:16px}#dots button{padding:6px 0}header{gap:6px}.row{font-size:14px}#roles button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#units g,#boss{transition:none}}
+
+.contents{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:12px;font-size:15px}
+.hp{display:grid;grid-template-columns:35fr 25fr 40fr;gap:3px;margin:0 0 10px}
+.hp i{height:5px;border-radius:4px;background:#385667}
+.hp i.active{background:#ffbf62;box-shadow:0 0 9px #ffa75150}
+.hp i.done{background:#23313f}
+#route button{font-size:14px;padding:7px 12px;color:#7ff2d5}
+article{margin:26px auto 70px;line-height:1.65;font-size:17px}
+article p{max-width:83ch}
+article b,h3{color:#ffe1ad}
+.eyebrow{font:bold 13px "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1.6px;color:#8dc6ea;margin-bottom:12px}
+.chapter{border-top:1px solid #354558;padding:28px 0;margin-top:12px}
+.assign{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px auto}
+.assign section{background:#142233;border-radius:9px;border:1px solid #30445b;padding:18px;font-size:16px}
+h3{margin:0 0 6px;font-size:18px}
+aside{padding:14px 18px;border-left:3px solid #78e2bb;background:#132933;margin:20px 0;color:#afffe1;font-weight:600}
+article a{font-size:16px}
+#plan,.chapter,#tabs{scroll-margin-top:16px}
+@media(max-width:780px){.assign{grid-template-columns:1fr}article{font-size:16px}.contents{font-size:14px;gap:6px 12px}}
 </style></head>
 <body><div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html">Экипировка</a><a href="gear.html?view=raid" aria-current="page">Рейд</a><a href="ustav.html">Устав</a><a href="chronicle.html">Летопись</a><a href="board.html#reports">Таёжный розыск</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div>
 
 <main>
 <header><h1>Логово Ониксии</h1><nav><a href="gear.html?view=raid">Состав на 40</a><a href="ustav.html#onyxia">Допуск в рейд</a></nav></header>
+<nav class="contents"><a href="#plan">Подготовка</a><a href="#ground">Пул и угроза</a><a href="#air">Стражи и дыхание</a><a href="#landing">Посадка и страх</a><a href="#sources">Источники</a></nav>
 <div id="tabs" role="group" aria-label="Фаза боя"><button>1 · На земле <small>100–65%</small></button><button>2 · В воздухе <small>65–40%</small></button><button>3 · Посадка <small>40–0%</small></button></div>
-<div class="stage">
+<div class="hp" aria-hidden="true"><i></i><i></i><i></i></div><div class="stage">
 <div class="map">
 <svg viewBox="0 0 460 480" role="img" aria-labelledby="desc">
 <title id="desc">Схема логова, вход снизу</title>
@@ -54,9 +74,57 @@ footer{padding:17px 0;border-top:1px solid #334455;margin-top:18px}footer p{marg
 <div id="roles" role="group" aria-label="Выбери свою роль"></div>
 <div><div class="row"><span id="cue"></span><small id="count"></small></div><div id="dots"></div></div>
 <h2 id="heading" aria-live="polite"></h2>
-<p id="brief"></p><p id="task"></p>
+<p id="brief"></p><div id="route" hidden><button type="button">Сменить направление ↗</button></div><p id="task"></p>
 <div class="buttons"><button id="prev">← Назад</button><button id="play">▶ Весь бой</button><button id="next">Далее →</button></div>
 </div></div>
 <p class="muted">Вход снизу. Значки показывают позиции групп, один значок может обозначать несколько игроков. Стороны и цели назначает РЛ.</p>
 <footer><p>По мотивам <a href="https://www.instagram.com/reel/DhAm-J9BqBk/" target="_blank" rel="noopener noreferrer">ролика TsadK ↗</a> · <a href="https://www.icy-veins.com/wow-forever/onyxia-boss-guide" target="_blank" rel="noopener noreferrer">Тактика Icy Veins ↗</a></p><a id="share" href="#1">Ссылка на этот шаг</a></footer>
-</main><script src="onyxia.js"></script></body></html>
+<article id="plan">
+<div class="eyebrow">До первого пула · план «Сибири»</div>
+<h2>Кто встречает стражей, кто держит босса?</h2>
+<p>Смотрим от входа на дальнюю стену. Лево и право остаются теми же, даже когда Ониксия разворачивается. Перед стартом РЛ называет трёх танков и хила на каждую сторону.</p>
+<div class="assign">
+<section><h3>Слева · группы 1–4</h3>Основной танк (МТ) ведёт босса к стене. После взлёта он забирает левого стража. Перед посадкой освобождаем МТ первым.</section>
+<section><h3>Справа · группы 5–8</h3>Второй танк держится вторым по угрозе на земле. В воздухе он встречает правого стража. Хилы обеих сторон остаются со своими группами.</section>
+<section><h3>Подстраховка</h3>Третий танк снимает дракончиков с хилов и подменяет МТ на стражах, если пора встречать босса. Назначьте шамана в группу МТ и договоритесь о защите от страха.</section>
+</div>
+<p class="muted">Это вариант расстановки под наши 3 танка, 10 хилов и 27 ДД и РДД. <a href="gear.html?view=raid">Сверить состав</a> · <a href="ustav.html#onyxia">Проверить допуск и амулет</a></p>
+<section class="chapter" id="ground">
+<div class="eyebrow">01 &nbsp; / &nbsp; 100–65% &nbsp; · &nbsp; Земля</div>
+<h2>Оставьте танку всю переднюю часть зала</h2>
+<p><b>На подходе.</b> В коридоре тяните часовых по одному. Мили ждут первую огненную волну на расстоянии и только потом подходят. У входа в зал остановитесь, пока обе стороны не готовы.</p>
+<p><b>На пуле.</b> МТ проходит по центру к дальней стене и встаёт к ней спиной, чтобы отбрасывание не унесло его через зал. Рейд заходит следом и уходит к бокам. Встаньте у задней лапы, откуда видно бок босса. Если перед вами кончик хвоста, вы уже слишком далеко сзади.</p>
+<p><b>После Knock Away.</b> У танка падает угроза. Проверьте, остались ли оба танка выше вас. Если обгоняете второго, остановите атаки. Если хвост забросил в кладку, возвращайтесь к свободному танку вместе с малышами. Не ведите их через хилов.</p>
+<aside>«Морда к стене. Ждём разворот… Бьём в бок. Проверили угрозу!»</aside>
+<a href="#2">Расстановка на схеме</a> · <a href="https://www.youtube.com/watch?v=tAi0hMryitc&amp;t=65s">Видео рейд-лидера с 1:05 ↗</a>
+</section>
+<section class="chapter" id="air">
+<div class="eyebrow">02 &nbsp; / &nbsp; 65–40% &nbsp; · &nbsp; Воздух</div>
+<h2>Переживите первую волну и освободите танков</h2>
+<p><b>Взлёт.</b> Каждая половина рейда встречает своих дракончиков у края кладки. Танки собирают их, затем все ДД помогают убить первую волну по площади. Если вас уже кусают, бегите к своему танку. Не крутите круги вокруг зала.</p>
+<p><b>Два стража у входа.</b> Танки разводят их к разным стенам подальше от яиц. Мили бьют своего стража. РДД возвращаются на Ониксию, пока РЛ не попросит помочь с землёй. Если стражи вышли раньше зачистки, третий танк подбирает оставшихся малышей.</p>
+<div class="assign">
+<section><h3>Blast Nova</h3>Видишь каст у стража — сразу отойди дальше 12 ярдов. На выход около 5 секунд. Возвращайся после взрыва, даже если у стража остался один удар.</section>
+<section><h3>Огненный шар</h3>Оставляй около 8 ярдов до соседа. Если под ногами появился красный круг, выйди из него, не заходя в группу. После шара проверь угрозу перед посадкой.</section>
+<section><h3>Глубокое дыхание</h3>При предупреждении найди голову босса и мысленно продолжи линию от хвоста через голову к противоположной стене. Беги поперёк этой линии. Босс может полететь и по диагонали.</section>
+</div>
+<p><b>Если всё совпало.</b> Прерви каст и выбери сторону, куда можно выйти и из полосы дыхания, и из взрыва. После пролёта разойдитесь снова. На схеме переключай направление, чтобы потренироваться.</p>
+<aside>«Малых собрали — заливаем! Стражей к стенам. Нова — вышли! Дыхание — смотрим голову!»</aside>
+<a href="#6">Взрыв стража</a> · <a href="#8">Отход от дыхания</a> · <a href="https://www.youtube.com/watch?v=tAi0hMryitc&amp;t=108s">Видео с 1:48 ↗</a>
+</section><section class="chapter" id="landing">
+<div class="eyebrow">03 &nbsp; / &nbsp; 40–0% &nbsp; · &nbsp; Посадка</div>
+<h2>К кому побежит Ониксия?</h2>
+<p><b>Около 42%.</b> По команде РЛ прекращаем урон по боссу, не обновляем длительные эффекты и добиваем подкрепление. Это наш запас на подготовку. Танк занимает место у дальней стены. Когда он готов, доводим босса до посадки около 40% и снова прекращаем атаки.</p>
+<p><b>Если цель — ты.</b> Огненный шар мог сбросить угрозу у танка. Веди Ониксию к МТ вдоль свободного края, чтобы она смотрела от рейда. Остальные освобождают проход и держатся сбоку. Хилы продолжают спасать цель. Возобновляйте урон, когда МТ первый по угрозе и голова у стены.</p>
+<p><b>Перед рёвом.</b> Шаман проверяет «Тотем трепета» в группе танка. Если доступна «Защита от страха», жрец заранее накладывает её на МТ. Воин может использовать «Ярость берсерка». Хилы поднимают здоровье рейду до рёва.</p>
+<p><b>Когда вернулся контроль.</b> Сначала сойди с трещины на цельный камень, затем проверь, куда смотрит босс. Вернись к боку. Свободный танк продолжает собирать дракончиков до самого конца.</p>
+<aside>«Стоп по боссу. Кого выбрала — к МТ! Голова у стены… Бьём. Страх — с трещин!»</aside>
+<a href="#9">Показать посадку</a> · <a href="https://www.youtube.com/watch?v=tAi0hMryitc&amp;t=191s">Видео с 3:11 ↗</a>
+</section>
+<section class="chapter" id="sources">
+<div class="eyebrow">WoW Forever · сверено 17 декабря 2026</div>
+<h2>На чём основан гайд</h2>
+<p><b>Blizzard.</b> В <a href="https://worldofwarcraft.blizzard.com/en-us/news/24303009/">обзоре рейдов</a> указаны размер рейда и условия входа. В <a href="https://worldofwarcraft.blizzard.com/en-us/news/24315281/">списке исправлений</a> здоровье Ониксии снижено на 33%, стражей и дракончиков — на 30%. Поэтому длительность ранних попыток не берём за ориентир.</p>
+<p><b>Опыт рейдов.</b> Дистанции и время каста взяты из заметок Bulwark к бою 9 декабря. Сравните <a href="https://www.youtube.com/watch?v=tAi0hMryitc&amp;t=236s">разбор вайпа с 3:56</a> и <a href="https://www.youtube.com/watch?v=tAi0hMryitc&amp;t=264s">победу с 4:24</a>. <a href="https://www.youtube.com/watch?v=Y7l9BbOy3z4">Whiter</a> отдельно разбирает двух стражей и изменения для Forever. В бою сверяйтесь с полосой каста и подсказками клиента.</p>
+<p><b>Механики.</b> Переходы фаз сверены по <a href="https://www.method.gg/wow-forever/raids/onyxias-lair/onyxia">Method</a> и <a href="https://www.icy-veins.com/wow-forever/onyxia-boss-guide">Icy Veins</a>. Снижение угрозы и эффект шара описывает Method. В официальных заметках нет однозначного ответа о провокации, поэтому на посадке наш план опирается на контроль угрозы.</p>
+</section></article></main><script src="onyxia.js?v=guide2"></script></body></html>
