@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script defer src="builds.js?v=84f013bd63"></script>
+<script defer src="profiles.js?v=cfb660fa98"></script>
+<script defer src="gearDB-1.js?v=a7c9f4c629"></script>
+<script defer src="gearDB-2.js?v=fa559c8ad3"></script>
+<script defer src="extraNames-1.js?v=b5f0c553fe"></script>
+<script defer src="extraNames-2.js?v=0ac5fcd89b"></script>
+<script defer src="sibir.js?v=534fbf63da"></script>
+<link rel="stylesheet" href="menu.css"><title>С И Б И Р Ь • Экипировка Орды</title><meta name="description" content="WoW Forever · Выбор персонажа гильдии, сравнение экипировки и ГС с пререйдом, рейдом и PvP-комплектами.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8eedb;background:radial-gradient(ellipse at 50% 25%,#202c38,#0e141e 55%,#090d14);font:15px "Segoe UI",sans-serif;min-height:100vh}
+main{width:min(1360px,96%);margin:auto;padding:16px 0}button,input{font:inherit;color:inherit;background:transparent;border:0}button,a{cursor:pointer}a{text-decoration:none;color:#ebc484}button{border-radius:6px;padding:8px 14px;color:#c1cbd9;font-weight:600}button:hover,a:hover{background:#ffffff0c;color:white}button[aria-pressed=true]{color:#ffdc94;background:#3a3125;box-shadow:inset 0 0 0 1px #a8844b}
+header,nav,.bar,.choices,.foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:14px}h1{font:23px Georgia;color:#f4d395;margin:0}h1 small{color:#bac5d2;font:15px Segoe UI;margin-left:12px}#searchbox{position:relative;width:min(355px,100%)}input{border:1px solid #414a57;border-radius:7px;padding:9px 14px;background:#0d141e;width:100%}#hits{position:absolute;background:#111b29;width:100%;z-index:5;max-height:55vh;overflow:auto;box-shadow:0 12px 30px #0009}#hits button{text-align:left;display:block;width:100%;border-bottom:1px solid #303b48}#hits small{display:block;color:#9eb0c4}
+nav{gap:4px;padding:6px 0;border-block:1px solid #594d39}nav button{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px;flex:1;font-size:14px}nav img{width:26px;border-radius:4px}.bar{justify-content:space-between;margin:12px 0}.choices{gap:3px}#phases button[aria-pressed=true]{background:#16413e;color:#a6f0d7;box-shadow:inset 0 0 0 1px #417f76}#phases button:nth-child(2)[aria-pressed=true]{background:#3a2a57;color:#e5c4ff;box-shadow:inset 0 0 0 1px #8861b7}
+.board{border:1px solid #635238;border-radius:12px;padding:14px;background:#101722d9;box-shadow:0 10px 40px #0004}
+.layout{display:grid;grid-template-columns:31% 38% 31%;align-items:stretch}
+.side{display:grid;gap:6px;grid-template-rows:repeat(7,1fr)}
+.item{display:flex;align-items:center;gap:11px;padding:6px 10px;min-height:clamp(54px,7.3vh,76px);border:1px solid #303947;background:linear-gradient(100deg,#1d2735,#141d29);border-radius:7px;color:var(--q);line-height:1.16;font-size:clamp(13px,1.08vw,16px);font-weight:600}
+.item:hover,.found{border-color:var(--q);box-shadow:0 0 12px #e6b96433}.item img{width:clamp(40px,4.7vh,54px);border:2px solid var(--q);border-radius:6px}.item small{font-size:12px;color:#a9bbcc;display:block;font-weight:400;margin-bottom:4px}
+#left .item{flex-direction:row-reverse;text-align:right}.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;isolation:isolate;text-align:center;padding:0 5px;background:radial-gradient(ellipse,#49526877,transparent 71%)}.hero:before{content:"";position:absolute;inset:13% 5%;border:1px solid #c799462e;border-radius:50%;box-shadow:0 0 0 9px #111924,0 0 0 10px #dcb4641f;z-index:-2}
+#art{position:absolute;top:10%;width:100%;height:79%;object-fit:contain;filter:drop-shadow(0 10px 9px #000a);z-index:-1}
+h2{font:clamp(18px,1.7vw,27px) Georgia;margin:5px 0;color:#ffdda0;text-shadow:0 2px 6px black}.score{background:linear-gradient(transparent,#101722 38%);padding:24px 12px 4px;width:100%;color:#eaca91;font-size:14px}.score strong{display:block;font: bold 44px Georgia;color:#ffde9e}.weapons{display:flex;justify-content:center;gap:8px;margin-top:12px}.weapons a{flex:1;max-width:37%}.foot{justify-content:space-between;padding-top:12px;color:#a9b5c3;font-size:13px}.foot a{padding:5px}
+@media(max-width:1000px){nav button{flex:0 1 auto}.layout{grid-template-columns:34% 32% 34%}.item{padding:5px;gap:6px}button{padding:7px 9px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr 1fr;gap:5px}.hero{grid-row:1;grid-column:1/3;height:285px}.board{padding:6px}.item{font-size:12px;flex-direction:column!important;text-align:center!important;justify-content:center}.weapons a{max-width:none}.item img{width:36px}.score strong{font-size:32px}.bar,header{justify-content:center}nav{justify-content:center}.foot{justify-content:center}.item small{font-size:11px}h1 small{display:block;text-align:center;margin:4px}}
+#phases{width:100%;border-top:1px solid #354151;padding-top:7px;gap:4px}#phases button{flex:1;white-space:nowrap;font-size:14px;padding:7px 10px}
+#phases button[aria-pressed=true]{background:#423523;box-shadow:inset 0 0 0 1px #b58b47;color:#ffdd94}
+#phases button.pvp[aria-pressed=true]{background:#3a2452;box-shadow:inset 0 0 0 1px #8662b4;color:#ebc8ff}
+#specs button{font-size:14px;padding:7px 10px}#specs small{margin-left:7px;opacity:.8;font-weight:400}
+.bar{margin:6px 0}.part small{color:#ebc484}.part small:after{content:"  ◆";font-size:10px}
+select{font:inherit;background:#182536;color:#f4d395;padding:6px 10px;border:1px solid #776044;border-radius:6px}
+#variants{font-size:14px}#variants button{padding:6px 10px}
+#variants span{color:#e2c482}#note{color:#c6ced5;font-size:13px;margin:6px 0}
+#note:empty{display:none}.foot{padding-top:6px}
+@media(min-width:1050px) and (max-height:820px){main{padding-top:8px}header{margin-bottom:6px}nav{padding:2px 0}.item{min-height:50px;padding:4px 8px}.side{gap:4px}.board{padding:10px}.weapons{margin-top:7px}}
+#player{position:absolute;top:10%;color:#dbbf8f;font-size:14px;line-height:1.2}
+.frame{position:absolute;inset:17% 3% 20%;container-type:size;display:grid;place-items:center;overflow:hidden}
+#bounds{position:relative;width:min(100cqw,calc(100cqh * var(--ratio)));aspect-ratio:var(--ratio)}
+#art{position:absolute;max-width:none;height:auto;z-index:auto;filter:drop-shadow(0 6px 6px #0006)}
+.score{padding:0;background:none}.score strong{font-size:clamp(32px,5vh,44px)}
+@media(max-width:760px){#player{top:12%;font-size:12px}.frame{inset:20% 1% 22%}.score strong{font-size:29px}}
+[hidden],.picked.viewgear .bar,.picked.viewgear #note{display:none!important}
+#panel{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-block:1px solid #554534;padding:9px 0}
+#panel input{width:160px}#panel select{font-size:14px;max-width:100%}#members{flex:1;min-width:260px}#modes{display:flex;gap:3px}
+#status{color:#f2d89e;font-size:14px;margin:9px 0}#status:empty{margin:0}
+#compare{background:#121c29;padding:15px;border:1px solid #605139;border-radius:10px}
+.summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.summary strong{font:21px Georgia;color:#ffda90}#compare p,.missing,.neutral{color:#a7bacb}#compare p{font-size:14px;margin:4px 0 15px}
+.pair{display:grid;grid-template-columns:130px 1fr 1fr 70px;gap:10px;align-items:center;border-top:1px solid #2c3949;padding:5px}
+.pair.match{display:none}#compare.all .pair.match{display:grid}.pair .item{min-height:44px;padding:4px 8px;font-size:14px}.pair .item img{width:34px}.pair .item small{display:none}
+.pair b{font-weight:500}.pair b:last-child{text-align:center}.gain{color:#6be2b1}.captions{color:#eacc93;font-size:14px;background:#1f2c3b;padding:9px}
+#panel button{padding:7px 10px}.picked.viewgear .part small:after{display:none}.picked.viewgear .part small{color:#a9bbcc}
+@media(max-width:850px){.pair{grid-template-columns:1fr 1fr;gap:4px}.pair b:first-child{grid-row:1;grid-column:1}.pair b:last-child{grid-row:1;grid-column:2}.captions span:first-child,.captions span:last-child{display:none}#panel input{width:100%}#members{min-width:100%}.summary strong{font-size:17px}}
+ .comparing .layout{grid-template-columns:35% 30% 35%}
+.comparing .side{gap:4px}.comparing .board{padding:9px}
+.equip{border:1px solid #334357;border-radius:6px;padding:4px 9px;background:linear-gradient(115deg,#1b2635,#131e2c);min-width:0}
+.equiphead,.gearlink{display:flex;align-items:center;gap:7px}.equiphead{justify-content:space-between;font-size:12px;color:#cad5e0;line-height:15px}
+.piece{min-width:0;display:grid;gap:2px}.gearlink{color:var(--q);font-size:14px;font-weight:600;line-height:1.13;min-width:0}
+.gearlink img{width:24px;border:1px solid var(--q);border-radius:4px}.gearlink:hover{text-decoration:underline}
+.worn{color:#adb8c6;font-size:12px}.worn .gearlink{color:#b4bfce;font-size:12px;font-weight:400}.worn img{width:17px;margin:1px 3.5px;opacity:.85}
+.done{border-color:#326254;background:#142b2b}.done .goal{margin-top:5px}
+.comparing .weapons{align-items:stretch;margin-top:6px}.weapons .equip{flex:1}
+.comparing .score strong{font-size:clamp(23px,2.4vw,36px)}.change{display:block;font:14px Segoe UI;margin-top:4px}
+.comparing .frame{inset:18% 0 23%}.comparing h2{font-size:20px}.comparing #player{font-size:13px}
+@media(min-width:1000px){#left .gearlink{flex-direction:row-reverse;text-align:right}#left .equiphead{flex-direction:row-reverse}}
+@media(max-width:900px){.comparing .layout{grid-template-columns:1fr 1fr}.comparing .hero{grid-column:1/3;grid-row:1;height:300px}.comparing .weapons{flex-wrap:wrap}.weapons .equip{flex-basis:240px}.gearlink{font-size:12px}.equip{padding:5px}.equiphead{font-size:11px}.comparing .frame{inset:21% 0 25%}.comparing #player{top:12%}}
+@media(min-width:1001px) and (max-height:900px){
+.comparing .equip{padding:2px 7px}.comparing .equiphead{line-height:13px;font-size:11px}
+.comparing .gearlink{font-size:13px}.comparing .worn .gearlink{font-size:12px}
+.comparing .gearlink img{width:20px}.comparing .worn img{width:14px;margin:0 3px}
+.comparing .side{gap:3px}.comparing #panel{padding:4px 0}.comparing #status{margin:4px 0}
+.comparing nav button{padding:3px 6px}.comparing .bar{margin:3px 0;gap:3px}
+.comparing #phases{padding-top:2px}.comparing #phases button,.comparing #specs button{padding:5px 8px}
+.comparing .board{padding:6px}.comparing .weapons{margin-top:4px}
+.comparing .frame{inset:17% 0 25%}.comparing #player{top:9%}
+}#weapons .hand a{max-width:none}#weapons .hand{flex:1 1 0;min-width:0}#weapons .hand .equiphead{color:#ebc484;margin-bottom:3px}
+#weapons .hand .piece{font-size:13px;color:#b5c3cd}
+#weapons .hand .gearlink span{overflow-wrap:anywhere}
+body:not(.comparing) #weapons .hand img{width:34px}
+@media(max-width:760px){#weapons .hand{flex:1 1 100%}#weapons{flex-wrap:wrap}}
+
+#onyOpen{color:#ffdc94;border:1px solid #80673f;background:linear-gradient(90deg,#403329 var(--pct),#191f2a var(--pct));padding:8px 15px}
+#onyOpen:hover,#ony .orow:hover{border-color:#edc580;background-color:#27394b}
+body:has(#ony[open]){overflow:hidden}
+#ony{color:#eaf1fa;background:linear-gradient(145deg,#202c3b,#101824 65%);width:min(980px,97vw);max-width:97vw;max-height:92dvh;border:1px solid #80673f;border-radius:14px;padding:0;scrollbar-color:#506078 #131b27}
+#ony::backdrop{background:#030712d9}
+#ony .otop,#ony .oline,#oFilters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between}
+#ony .otop{position:sticky;top:0;background:#131c29;border-bottom:1px solid #394559;padding:10px 20px;z-index:2}
+#ony h2{color:#ffdc94;font:25px Georgia;margin:0}
+#ony .obody{padding:16px 21px}
+#ony .oline,#ony details,#oLegend{color:#b4c6da;font:14px/1.45 "Segoe UI",sans-serif}
+#oCount{font-size:18px;color:#fff4dd}
+#ony select,#ony input{background:#121c29;color:#f8eaca;border:1px solid #495569;padding:7px;border-radius:6px}
+#oBar{display:grid;grid-template-columns:repeat(40,1fr);gap:3px;margin:12px 0 16px}
+#oBar i{height:10px;border-radius:2px;background:#364356}
+#oCards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#oCards button{border:1px solid #38485b;border-top:3px solid var(--tone);text-align:left;background:#101a27;padding:12px}
+#oCards b{color:var(--tone);display:block;font-size:19px}
+#oCards small,.orow small{display:block;color:#aabed2;font-weight:400;font-size:13px;margin-top:3px}
+#oCards button[aria-pressed=true]{background:#263545}
+#ony details{margin:12px 0;border-bottom:1px solid #344051;padding-bottom:12px}
+#ony summary{cursor:pointer;color:#ecd299}
+#oFilters{justify-content:flex-start;gap:2px}
+#oFilters button{padding:6px 9px}
+#oLegend{margin:12px 0 7px}
+#ony .orow{display:grid;grid-template-columns:34px 1.6fr 1fr 1fr 1fr;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #344054;background:#1a2534;margin:4px 0;padding:8px 12px;color:#e3eaf3;overflow-wrap:anywhere}
+.orow img{width:34px;border-radius:6px}
+.orow span:last-child{text-align:right;color:#ffd18a}
+#ony .orow span:last-child{color:#b4c6da;font-weight:400}
+@media(max-width:760px){#onyOpen{width:100%;order:3}#ony .obody,#ony .otop{padding:9px}#ony h2{font-size:20px}#oCards{gap:4px}#oCards button{padding:6px;font-size:12px}#oCards b{font-size:14px}#oCards small,.orow small{font-size:11px}#ony .orow{grid-template-columns:1.55fr 1fr 1fr;font-size:13px;gap:4px;padding:7px}#ony .orow img{display:none}#ony .orow span:nth-child(3){grid-column:1;grid-row:2;font-weight:400;color:#aec2da}#ony .orow span:nth-child(3) small{display:none}#ony .orow span:nth-child(n+4){grid-row:1/3}#ony .orow span:nth-child(4){grid-column:2}#ony .orow span:last-child{grid-column:3}#oFilters button{font-size:13px;padding:6px}#oBar{gap:2px}}
+
+@media(max-width:760px){#oCount{font-size:15px}#oCards b{font-size:13px}#oCards button{padding:5px 3px}}
+
+#kit,#picker{color:#eaf1fa;background:#131e2d;width:min(820px,96vw);max-width:96vw;max-height:94dvh;padding:0;border:1px solid #977545;border-radius:12px;scrollbar-color:#506078 #131b27}
+#picker{width:min(510px,96vw)}
+#kit::backdrop,#picker::backdrop{background:#030712d9}
+body:has(#picker[open]){overflow:hidden}
+.khead,.kline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.khead{position:sticky;top:0;background:#101926;border-bottom:1px solid #354052;padding:10px 16px;z-index:1}
+.khead strong{font:21px Georgia;color:#ffdc94}.kbody{padding:14px}
+.kbody label,.khead small,#kGrid small,#kList small{display:block;color:#b6c8db;font:13px/1.5 "Segoe UI",sans-serif}
+.kbody input,.kbody select{background:#0b1521;border:1px solid #42546a;padding:8px;border-radius:5px;max-width:100%;color:#fff}
+.kbody label input,.kbody label select{display:block;margin:4px 0}
+#kSpec,#kSearch,#manual input:not([type=checkbox]){width:100%}#kLevel{width:80px}
+.kline label:first-child{flex:1;min-width:0}
+#kGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}
+#kGrid button,#kList button{display:flex;align-items:center;text-align:left;background:#1a293b;border:1px solid #35465a;padding:6px;gap:10px;overflow-wrap:anywhere;width:100%;font-size:14px}
+#kGrid button:hover,#kList button:hover{border-color:#d6ae6e}
+#kGrid button:disabled{opacity:.55;cursor:default}
+#kList button{margin-bottom:4px}
+.kbody img{width:34px;height:34px;border-radius:5px}
+#kSave,#manual button{color:#ffdc94;background:#382e20;border:1px solid #886d42}
+#kNote,#syncInfo{color:#b4c6da;font-size:13px}
+#kMsg{color:#ffd994;margin:6px 0}
+#kSave:disabled{opacity:.55;cursor:wait}
+#syncInfo{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#syncInfo button{padding:2px 6px;color:#edca89}
+@media(max-width:600px){#kGrid{grid-template-columns:1fr}.kbody{padding:9px}.khead strong{font-size:17px}#kSave{min-width:100%}#kSpec{font-size:13px}.kbody input{font-size:16px}}
+
+
+.kfoot{position:sticky;bottom:0;background:#131e2d;border-top:1px solid #435064;padding:9px 0 4px;box-shadow:0 -6px 12px #131e2d}
+#kMsg:empty{display:none}
+#kit .kbody{padding-bottom:0}
+#kGrid{scroll-padding-bottom:100px}
+@media(min-width:761px) and (max-height:850px){#kGrid button{padding:3px 6px}#kGrid{gap:3px}.khead{padding:6px 14px}#kit .kbody{padding-top:6px}#kNote{margin:6px 0}}
+#kAll{width:100%;margin-top:5px;border:1px solid #625234;background:#25262a;color:#ffdc94}#picker{width:min(645px,97vw)}#kFound,#picker small{font-size:13px;color:#b5c5d5}#kFound{padding:9px 0;flex:1}
+.kresult{display:flex;align-items:center;margin:5px 0;background:#1a293b;border:1px solid #35465a;border-radius:6px;padding:5px;gap:4px}.kresult a{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:4px;font-weight:600;overflow-wrap:anywhere}.kresult div{max-width:34%}#kList .kresult button{color:#ffdc94;background:#2c2d2b;padding:7px;justify-content:center;text-align:center;margin:2px 0}#kList .kresult button:disabled{color:#75dbad}#kList .kresult small{font-size:12px}#syncInfo{margin:8px 0;justify-content:space-between}#kGrid button{min-width:0}
+@media(max-width:600px){.kresult a{font-size:13px;gap:6px}.kresult div button{font-size:12px!important}}
+#searchbox{width:min(440px,100%)}#hits{z-index:25;max-height:68vh;border-radius:8px}#hits:not(:empty){padding:6px;border:1px solid #53677d}#hits img{width:34px;height:34px}#hits .kresult{font-size:14px}#hits .kresult button,#kList details button{width:auto;color:#f5d399;font-size:13px;font-weight:600;padding:7px;min-width:0}#kList details small{max-width:40%}#hits summary,#kList summary,.kcap{cursor:pointer;color:#ecd299;padding:9px;font-size:14px}#hits small{font-weight:400}.kcap{background:#121e2c;position:sticky;top:0;cursor:default}
+#kit[open]{position:static;inset:auto;margin:8px auto;width:100%;max-width:100%;max-height:none;overflow:visible}
+#kit[open]~.board,#kit[open]~.foot{display:none!important}body:has(#kit[open]) #variants,body:has(#kit[open]) #note{visibility:hidden}
+#kit .khead{position:static}#kit .kbody{padding-bottom:10px}#kit .kfoot{bottom:0}#kSave{margin-left:auto}#basis{width:100%}.basis{margin-top:5px}
+.raidSources{display:flex;gap:8px;margin-bottom:12px}.raidSources button{flex:1;background:#101926}.raidSources button[aria-pressed=true]{background:#3a3125}
+@media(min-width:1000px){#kGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#kit[open]{background:#101722d9;border:1px solid #635238;border-radius:12px}
+#kit .kbody{padding:10px}
+#kit #kGrid{display:grid;grid-template-columns:31% 38% 31%;grid-template-rows:repeat(7,minmax(49px,1fr)) auto;gap:5px 0;margin:0}
+#kGrid .kitHero{grid-column:2;grid-row:1/8;min-width:0;height:auto}
+.kitHero .frame{inset:16% 2% 22%}
+.kitBounds{position:relative;width:min(100cqw,calc(100cqh * var(--ratio)));aspect-ratio:var(--ratio)}
+#kit .kitBounds img{position:absolute;height:auto;max-width:none;filter:drop-shadow(0 6px 6px #0006)}
+#kit #kGrid button.kitCell{background:linear-gradient(100deg,#1d2735,#141d29);padding:5px 10px;min-height:clamp(50px,6.5vh,70px);gap:10px;border:1px solid #354354;line-height:1.16;font-size:clamp(13px,1.05vw,16px);text-align:left}
+#kit #kGrid button.kitCell:hover{border-color:var(--tone);background:#253449}
+#kit #kGrid button.kLeft{flex-direction:row-reverse;text-align:right}
+#kit #kGrid button.kitCell img,#kit #kGrid button.kitCell b{width:clamp(37px,4.7vh,54px);height:auto;aspect-ratio:1;border:2px solid var(--tone);flex-shrink:0;border-radius:6px;display:grid;place-items:center}
+#kit #kGrid button.kitCell small{font-size:12px;margin:0 0 2px;color:#acbdd0}
+#kGrid .kitHands{grid-row:8;grid-column:1/4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:6px}
+.raidFoot{display:flex;align-items:center;gap:8px;margin-top:9px}.raidFoot #kNote{flex:1}.raidFoot #kSave{margin:0;min-width:auto}
+#picker{width:min(915px,96vw)}#picker .kbody{padding-top:6px}
+#picker #kList.tileResults{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tileResults details,.tileMore{grid-column:1/-1}.tileWrap{position:relative}
+#picker #kList .singlePick{width:100%;height:100%;margin:0;padding:9px 23px 9px 8px;align-items:center;line-height:1.2}
+#picker #kList .singlePick img{width:38px;height:38px}#picker #kList .singlePick small{font-size:11px;margin:0 0 3px}
+.tileWrap a{position:absolute;right:3px;top:3px;padding:3px;color:#c7af86}
+body:has(#kit[open]) #status{color:#ffdc94;font-weight:600}
+@media(max-width:850px){#picker #kList.tileResults{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ #kit #kGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:240px repeat(7,auto) auto;gap:5px}
+ #kGrid .kitHero{grid-row:1;grid-column:1/-1}
+ #kit #kGrid>.kitCell{grid-column:2!important;grid-row:var(--row)!important}
+ #kit #kGrid>.kitCell.kLeft{grid-column:1!important}
+ #kit #kGrid button.kitCell,#kit #kGrid button.kLeft{text-align:center;flex-direction:column!important;font-size:12px;padding:5px;gap:3px}
+ #kGrid .kitHands{grid-row:9;grid-column:1/-1;gap:3px}
+ .raidFoot{flex-wrap:wrap}.raidFoot #kNote{flex:1 0 100%}
+ #kit .kbody{padding:5px}.kitHero .score{padding-top:4px}
+ #picker #kList .singlePick{flex-direction:column;text-align:center;padding:7px;font-size:12px}
+ #picker #kList .singlePick img{width:36px;height:36px}
+}
+
+html{scrollbar-gutter:stable}
+#phases button:nth-child(2)[aria-pressed=true]:not(.pvp){background:#423523;box-shadow:inset 0 0 0 1px #b58b47;color:#ffdd94}
+#kit .preraidHint{display:block;color:#cad9e8;font-size:12px}
+#kit .kitHero .frame{inset:16% 2% 26%}
+.itemGS{font-size:12px!important;font-weight:600;color:#f0d39e!important;white-space:nowrap;line-height:1.2}
+
+.gearlink>.itemGS{margin-left:auto;font-size:11px!important;align-self:center}
+.gearlink>span:first-of-type{overflow-wrap:anywhere}
+#oMethod{color:#ffda90!important;font-weight:600}
+#kit[open]{margin:0 auto}
+#kit #kGrid button.kitCell small,.item small{font-size:12px;line-height:1.25;color:#bccbdb}
+#kit #kGrid button.kitCell img,.item img{border-radius:5px}
+#kit #kGrid button.kitCell{background:linear-gradient(100deg,#1d2735,#141d29);border-color:#303947}
+@media(min-width:1000px){
+ #left .gearlink>.itemGS{margin-left:0;margin-right:auto}
+ .bar{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:35px auto;gap:6px 8px;align-items:center}
+ #specs{grid-area:1/1;flex-wrap:nowrap}
+ #variants{grid-area:1/2;flex-wrap:nowrap;justify-content:flex-end;overflow:auto;white-space:nowrap}
+ #variants span{overflow:hidden;text-overflow:ellipsis}
+ #phases{grid-area:2/1/3/3;flex-wrap:nowrap;gap:2px}
+ #phases button,.comparing #phases button{padding:6px 7px}
+ #specs button,.comparing #specs button{padding:6px 9px}
+ #phases,.comparing #phases{padding-top:5px}
+ #status:not(:empty){white-space:nowrap;text-overflow:ellipsis;overflow:hidden;height:20px;line-height:20px;margin:4px 0}
+ .comparing .layout{grid-template-columns:31% 38% 31%}
+ .comparing .board,#kit .kbody{padding:10px}
+ .comparing .side,#kit #kGrid{row-gap:5px}
+ .comparing .side{grid-template-rows:repeat(7,minmax(clamp(50px,6.5vh,70px),1fr))}
+ #kit #kGrid{grid-template-rows:repeat(7,minmax(clamp(50px,6.5vh,70px),1fr)) auto}
+ .comparing #kit .score strong{font-size:clamp(32px,5vh,44px)}
+ .comparing #kit h2{font-size:clamp(18px,1.7vw,27px)}
+}
+@media(max-width:999px){
+ #kit .kitHero .frame{inset:21% 0 27%}
+ #status:not(:empty){font-size:12px;line-height:16px;height:48px;overflow:auto;margin:4px 0}
+ #phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #phases button,.comparing #phases button{white-space:normal;min-height:36px;font-size:12px;padding:4px}
+ #specs{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+ #specs button,.comparing #specs button{font-size:12px;padding:4px 1px;overflow-wrap:anywhere}
+ #specs button small{display:block;margin:0}
+ .bar{display:grid;grid-template-columns:1fr;gap:4px}
+ #variants{grid-row:3;max-width:95vw}
+ #phases{grid-row:2}
+ .itemGS{font-size:11px!important}
+}
+</style>
+<link rel="icon" href="sibir.webp">
+<style>
+header h1.guildLogo{display:flex;align-items:center;gap:12px}
+.guildLogo img{display:block;width:168px;height:auto;filter:drop-shadow(0 3px 6px #0009)}
+.guildLogo small{margin:0;font:14px/1.5 "Segoe UI",sans-serif;text-align:left;color:#b5c9da}
+.guildLogo b{color:#f3ce91;font-weight:600}
+#guildLinks{border-top:1px solid #394858;margin:16px 0 4px;padding:16px 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 26px;font-size:14px}
+#guildLinks a{color:#c3d3e2}
+#guildLinks a:first-child{color:#ffd48b;font-weight:600}
+#guildLinks a:hover,#guildLinks a:focus-visible{text-decoration:underline;color:#ffe9bc}
+@media(max-width:620px){.guildLogo img{width:142px}#guildLinks{gap:12px 18px}}
+</style><div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html" aria-current="page">Экипировка</a><a href="gear.html#onyxia">Рейд</a><a href="ustav.html">Устав</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div><main><header><h1>Экипировка</h1><button id="onyOpen" aria-haspopup="dialog"></button>
+<div id="searchbox"><input id="query" type="search" autocomplete="off" placeholder="Поиск по 11 536 вещам · название" aria-label="Найти вещь"><div id="hits"></div></div></header>
+<div id="panel"><input type="search" id="filter" placeholder="Ник или класс" aria-label="Поиск по гильдии"><select id="members" aria-label="Состав С И Б И Р Ь"></select></div><div id="status"></div><nav id="classes"></nav><div class="bar"><div class="choices" id="specs"></div><div class="choices" id="variants"></div><div class="choices" id="phases"></div></div><div id="note"></div>
+<section class="board"><div class="layout"><div class="side" id="left"></div><div class="hero"><h2 id="heading"></h2><a id="player" target="_blank" rel="noopener"></a><div class="frame"><div id="bounds"><img id="art" alt=""></div></div><div class="score">Общий ГС<strong id="total"></strong></div></div><div class="side" id="right"></div></div><div class="weapons" id="weapons"></div></section>
+<div class="foot"><span id="info"></span><a id="guide" target="_blank" rel="noopener">Гайд Wowhead ↗</a></div>
+<div class="foot"><span>Модель из последнего профиля · ГС рассчитан по вещам (TacoTip) · Даты профилей указаны у персонажей &nbsp; * Перевод с английского</span><a id="source" target="_blank" rel="noopener">Профиль персонажа ↗</a></div><div id="syncInfo"><span id="guildStamp"></span><span id="syncText"></span><button id="syncNow">Обновить данные ↻</button></div><footer id="guildLinks"><a href="ustav.html">Устав гильдии</a><a href="ustav.html#events">Рейды и БГ</a><a href="ustav.html#entry">Доступ в рейд</a><a href="ustav.html#loot">Распределение добычи</a><a href="ustav.html#terms">Термины</a><a href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord гильдии ↗</a></footer></main><dialog id="kit" aria-labelledby="kitTitle">
+<div hidden><select id="kSpec"></select><input id="kLevel" type="number" min="1" max="60" readonly><select id="basis"></select></div>
+<div class="kbody">
+<div id="kGrid"></div>
+<div class="raidFoot"><span id="kNote"></span><button id="kx">Отмена</button><button id="kSave">Сохранить на рейд</button></div>
+<div id="kMsg" role="status"></div>
+</div></dialog>
+<dialog id="picker" aria-labelledby="pickTitle">
+<div class="khead"><strong id="pickTitle"></strong><button id="px" aria-label="Закрыть">✕</button></div>
+<div class="kbody"><input type="search" id="kSearch" placeholder="Название на русском или английском" aria-label="Поиск по слоту">
+<div class="kline"><small id="kFound"></small><button id="kEmpty">Снять вещь</button></div><div id="kList"></div><small>Проверяем класс, уровень, тип и слот. Таланты, навыки, репутация и доступность добычи могут отличаться. «Оценка» — данные Classic. <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noreferrer">WoW Forever KB</a> · <a href="https://github.com/foreverfraddons/forever-db/tree/main/ForeverDB_Locales" target="_blank" rel="noreferrer">ForeverDB · названия ruRU, GPLv3</a></small></div></dialog>
+<dialog id="ony" aria-labelledby="onyTitle">
+<div class="otop"><h2 id="onyTitle">Логово Ониксии <span>· 40</span></h2><button id="oClose" aria-label="Закрыть">✕</button></div>
+<div class="obody">
+<div class="raidSources"><button id="planView">На рейд</button><button id="gameView">Из игры</button></div><div class="oline"><b id="oCount"></b><label>Порог от ГС пререйда <select id="oLimit"><option value="85">85%</option><option value="90">90%</option><option value="92" selected>92%</option><option value="95">95%</option><option value="100">100%</option></select></label></div>
+<div id="oBar"></div><div id="oCards"></div>
+<p style="color:#c3d3e6;font-size:14px;margin:12px 0 0" id="oMethod"></p><details><summary>Как считаем · роли и экипировка</summary>
+<p>Берём персонажей 60-го уровня с однозначной ролью. Сравниваем расчётный ГС с максимальным ГС среди пререйдовых комплектов своего спека. Порог округляем вверх. Точное совпадение вещей и T0.5 не требуются.</p>
+<p>Почему 92%? Бюджетный пререйд протопала даёт 755 из 818 ГС, доступный комплект дестро-лока — 759 из 823. Это ориентир гильдии. ГС не проверяет полезность характеристик, допуск к боссу или явку. В оценку по ГС не входят смешанные роли, известные случаи смены комплекта и танки без щита (кроме медведей). Строка «60 ур.» считает персонажей по одной роли независимо от ГС.</p>
+<p>План на первый поход · <a target="_blank" rel="noopener" href="https://worldofwarcraft.blizzard.com/en-us/news/24303009/">Размер рейда ↗</a> · <a target="_blank" rel="noopener" href="https://skycoach.gg/blog/wow-forever/articles/best-raid-composition">Распределение ролей ↗</a>. Запас по одной роли не закрывает нехватку другой.</p></details>
+<div class="oline"><div id="oFilters"></div><input id="oName" type="search" placeholder="Ник или класс" aria-label="Искать в составе рейда"></div>
+<div id="oLegend"></div>
+<div id="oRows"></div></div></dialog>
+
+<style>
+#guildCalendar{margin:8px 0;color:#e3edf8;border:1px solid #554630;border-radius:8px;background:#111b28}
+#guildCalendar summary{padding:10px 14px;cursor:pointer;color:#ffda8b;font-weight:600}
+#guildCalendar section{border-top:1px solid #344154;padding:12px 14px}
+#guildCalendar h3{margin:0 0 8px;color:#ffdda0;font-size:16px}
+#guildCalendar .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:6px}
+#guildCalendar .reply{padding:9px 10px;background:#1a293a;border-radius:5px;overflow-wrap:anywhere}
+#guildCalendar small{display:block;color:#b1c6de;margin-top:3px}
+</style>
+<script>
+(async()=>{
+ const root=document.createElement('details');
+ root.id='guildCalendar';
+ const names={Available:'Участвует',Signedup:'Записался',Confirmed:'Подтверждён',Declined:'Отказ',Out:'Выбыл',Standby:'Запас',Tentative:'Под вопросом'};
+ const add=(p,k,t,c)=>{const n=document.createElement(k);n.textContent=t;if(c)n.className=c;p.append(n);return n};
+ const fmt=t=>t.slice(8,10)+'.'+t.slice(5,7)+' · '+t.slice(11,16);
+ try{
+ const res=await fetch('./calendar.json',{credentials:'omit',cache:'no-cache'});
+ if(!res.ok)return;
+ const rows=await res.json();
+ if(!Array.isArray(rows))return;
+ const today=new Date(Date.now()-86400000).toISOString().slice(0,10);
+ const list=rows.filter(x=>x.start>=today&&Array.isArray(x.people)).sort((a,b)=>a.start.localeCompare(b.start));
+ if(!list.length)return;
+ add(root,'summary','Календарь гильдии · '+fmt(list[0].start)+' · '+list[0].title+'  ·  Время сервера');
+ for(const e of list){
+ const s=add(root,'section','');
+ const yes=e.people.filter(p=>['Available','Signedup','Confirmed'].includes(p.status)).length;
+ add(s,'h3',fmt(e.start)+'  '+e.title+' · Участвуют '+yes);
+ const grid=add(s,'div','','answers');
+ for(const p of e.people){
+ const box=add(grid,'div',p.name,'reply');
+ add(box,'small',(names[p.status]||'Уточнить')+(p.at?' · ответ '+fmt(p.at):''));
+ }
+ if(!e.people.length)add(s,'small','Нет ответов в выгрузке');
+ }
+ document.querySelector('main header').after(root);
+ }catch{}
+})();
+</script><script>
+window.addEventListener('DOMContentLoaded',()=>{
+ if(new URLSearchParams(location.search).has('find')){
+  const f=document.getElementById('filter');f.placeholder='Введи ник';f.focus({preventScroll:true});
+  history.replaceState(null,'',location.pathname+location.hash)
+ }
+})
+</script></html>
