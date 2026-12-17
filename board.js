@@ -117,7 +117,7 @@ function drafts(){
 }
 function route(){
  left=location.hash==='#left';
- const title=left?'Вышли из гильдии':'Чёрный список';
+ const title=left?'Вышли из гильдии':'Таёжный розыск';
  $('heading').textContent=title;document.title=title+' · Сибирь';
  drafts();$('create').hidden=$('kind').hidden=left;$('state').hidden=!left;
  $('search').placeholder=left?'Найти ник или класс…':'Найти ник, тему или описание…';
@@ -125,7 +125,7 @@ function route(){
  for(const a of document.querySelectorAll('.tabs a')){
   if(a.hash===(left?'#left':'#reports'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
  }
- $('note').textContent=left?'Выход из гильдии сам по себе не считается нарушением. Время показывает, когда изменение обнаружили при сверке, и может отличаться от времени выхода.':'Здесь игроки описывают игровые ситуации. Сообщения не проверены. Перед решением о приёме уточни обстоятельства у участников.';
+ $('note').textContent=left?'Выход из гильдии сам по себе не считается нарушением. Время показывает, когда изменение обнаружили при сверке, и может отличаться от времени выхода.':'Ищи по нику перед набором в гильдию или расскажи, что случилось в группе или в открытом мире. Сводки публикуются без проверки. Уточни детали у участников.';
  load();
 }
 function clearImage(){
