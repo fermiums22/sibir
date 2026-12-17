@@ -6,8 +6,11 @@
 <script defer src="gearDB-2.js?v=fa559c8ad3"></script>
 <script defer src="extraNames-1.js?v=b5f0c553fe"></script>
 <script defer src="extraNames-2.js?v=0ac5fcd89b"></script>
-<script defer src="sibir.js?v=534fbf63da"></script>
-<link rel="stylesheet" href="menu.css"><title>С И Б И Р Ь • Экипировка Орды</title><meta name="description" content="WoW Forever · Выбор персонажа гильдии, сравнение экипировки и ГС с пререйдом, рейдом и PvP-комплектами.">
+<script defer src="armory.js"></script><script defer src="sibir.js?v=b28f4c7a59"></script>
+<link rel="stylesheet" href="menu.css"><script>
+if(location.hash==='#onyxia') history.replaceState(null,'','gear.html?view=raid');
+if(new URLSearchParams(location.search).get('view')==='raid')document.documentElement.classList.add('raid-page');
+</script><title>С И Б И Р Ь • Экипировка Орды</title><meta name="description" content="WoW Forever · Выбор персонажа гильдии, сравнение экипировки и ГС с пререйдом, рейдом и PvP-комплектами.">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f8eedb;background:radial-gradient(ellipse at 50% 25%,#202c38,#0e141e 55%,#090d14);font:15px "Segoe UI",sans-serif;min-height:100vh}
 main{width:min(1360px,96%);margin:auto;padding:16px 0}button,input{font:inherit;color:inherit;background:transparent;border:0}button,a{cursor:pointer}a{text-decoration:none;color:#ebc484}button{border-radius:6px;padding:8px 14px;color:#c1cbd9;font-weight:600}button:hover,a:hover{background:#ffffff0c;color:white}button[aria-pressed=true]{color:#ffdc94;background:#3a3125;box-shadow:inset 0 0 0 1px #a8844b}
@@ -81,9 +84,9 @@ body:not(.comparing) #weapons .hand img{width:34px}
 
 #onyOpen{color:#ffdc94;border:1px solid #80673f;background:linear-gradient(90deg,#403329 var(--pct),#191f2a var(--pct));padding:8px 15px}
 #onyOpen:hover,#ony .orow:hover{border-color:#edc580;background-color:#27394b}
-body:has(#ony[open]){overflow:hidden}
+
 #ony{color:#eaf1fa;background:linear-gradient(145deg,#202c3b,#101824 65%);width:min(980px,97vw);max-width:97vw;max-height:92dvh;border:1px solid #80673f;border-radius:14px;padding:0;scrollbar-color:#506078 #131b27}
-#ony::backdrop{background:#030712d9}
+
 #ony .otop,#ony .oline,#oFilters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between}
 #ony .otop{position:sticky;top:0;background:#131c29;border-bottom:1px solid #394559;padding:10px 20px;z-index:2}
 #ony h2{color:#ffdc94;font:25px Georgia;margin:0}
@@ -245,9 +248,14 @@ header h1.guildLogo{display:flex;align-items:center;gap:12px}
 #guildLinks a:first-child{color:#ffd48b;font-weight:600}
 #guildLinks a:hover,#guildLinks a:focus-visible{text-decoration:underline;color:#ffe9bc}
 @media(max-width:620px){.guildLogo img{width:142px}#guildLinks{gap:12px 18px}}
-</style><div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html" aria-current="page">Экипировка</a><a href="gear.html#onyxia">Рейд</a><a href="ustav.html">Устав</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div><main><header><h1>Экипировка</h1><button id="onyOpen" aria-haspopup="dialog"></button>
+#ony{display:none;width:min(1240px,96%);max-height:none;margin:20px auto;background:#111b29}
+.raid-page #equipment{display:none}
+.raid-page #ony{display:block}
+#ony .otop{position:static;padding:18px}
+.raid-page #oRows{max-height:none;overflow:visible}
+</style><link rel="stylesheet" href="armory.css"><div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html" aria-current="page">Экипировка</a><a href="gear.html?view=raid">Рейд</a><a href="ustav.html">Устав</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div><main id="equipment"><header><h1>Экипировка</h1><button id="onyOpen"></button>
 <div id="searchbox"><input id="query" type="search" autocomplete="off" placeholder="Поиск по 11 536 вещам · название" aria-label="Найти вещь"><div id="hits"></div></div></header>
-<div id="panel"><input type="search" id="filter" placeholder="Ник или класс" aria-label="Поиск по гильдии"><select id="members" aria-label="Состав С И Б И Р Ь"></select></div><div id="status"></div><nav id="classes"></nav><div class="bar"><div class="choices" id="specs"></div><div class="choices" id="variants"></div><div class="choices" id="phases"></div></div><div id="note"></div>
+<div id="panel"><input type="search" id="filter" placeholder="Ник или класс" aria-label="Поиск по гильдии"><select id="members" aria-label="Состав С И Б И Р Ь"></select></div><div id="status"></div><div id="armory" hidden></div><nav id="classes"></nav><div class="bar"><div class="choices" id="specs"></div><div class="choices" id="variants"></div><div class="choices" id="phases"></div></div><div id="note"></div>
 <section class="board"><div class="layout"><div class="side" id="left"></div><div class="hero"><h2 id="heading"></h2><a id="player" target="_blank" rel="noopener"></a><div class="frame"><div id="bounds"><img id="art" alt=""></div></div><div class="score">Общий ГС<strong id="total"></strong></div></div><div class="side" id="right"></div></div><div class="weapons" id="weapons"></div></section>
 <div class="foot"><span id="info"></span><a id="guide" target="_blank" rel="noopener">Гайд Wowhead ↗</a></div>
 <div class="foot"><span>Модель из последнего профиля · ГС рассчитан по вещам (TacoTip) · Даты профилей указаны у персонажей &nbsp; * Перевод с английского</span><a id="source" target="_blank" rel="noopener">Профиль персонажа ↗</a></div><div id="syncInfo"><span id="guildStamp"></span><span id="syncText"></span><button id="syncNow">Обновить данные ↻</button></div><footer id="guildLinks"><a href="ustav.html">Устав гильдии</a><a href="ustav.html#events">Рейды и БГ</a><a href="ustav.html#entry">Доступ в рейд</a><a href="ustav.html#loot">Распределение добычи</a><a href="ustav.html#terms">Термины</a><a href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord гильдии ↗</a></footer></main><dialog id="kit" aria-labelledby="kitTitle">
@@ -261,8 +269,8 @@ header h1.guildLogo{display:flex;align-items:center;gap:12px}
 <div class="khead"><strong id="pickTitle"></strong><button id="px" aria-label="Закрыть">✕</button></div>
 <div class="kbody"><input type="search" id="kSearch" placeholder="Название на русском или английском" aria-label="Поиск по слоту">
 <div class="kline"><small id="kFound"></small><button id="kEmpty">Снять вещь</button></div><div id="kList"></div><small>Проверяем класс, уровень, тип и слот. Таланты, навыки, репутация и доступность добычи могут отличаться. «Оценка» — данные Classic. <a href="https://github.com/gBlaku/wow-forever-kb" target="_blank" rel="noreferrer">WoW Forever KB</a> · <a href="https://github.com/foreverfraddons/forever-db/tree/main/ForeverDB_Locales" target="_blank" rel="noreferrer">ForeverDB · названия ruRU, GPLv3</a></small></div></dialog>
-<dialog id="ony" aria-labelledby="onyTitle">
-<div class="otop"><h2 id="onyTitle">Логово Ониксии <span>· 40</span></h2><button id="oClose" aria-label="Закрыть">✕</button></div>
+<main id="ony" aria-labelledby="onyTitle">
+<div class="otop"><h2 id="onyTitle">Логово Ониксии <span>· 40</span></h2><a href="ustav.html#onyxia">Как получить допуск ↗</a></div>
 <div class="obody">
 <div class="raidSources"><button id="planView">На рейд</button><button id="gameView">Из игры</button></div><div class="oline"><b id="oCount"></b><label>Порог от ГС пререйда <select id="oLimit"><option value="85">85%</option><option value="90">90%</option><option value="92" selected>92%</option><option value="95">95%</option><option value="100">100%</option></select></label></div>
 <div id="oBar"></div><div id="oCards"></div>
@@ -272,7 +280,7 @@ header h1.guildLogo{display:flex;align-items:center;gap:12px}
 <p>План на первый поход · <a target="_blank" rel="noopener" href="https://worldofwarcraft.blizzard.com/en-us/news/24303009/">Размер рейда ↗</a> · <a target="_blank" rel="noopener" href="https://skycoach.gg/blog/wow-forever/articles/best-raid-composition">Распределение ролей ↗</a>. Запас по одной роли не закрывает нехватку другой.</p></details>
 <div class="oline"><div id="oFilters"></div><input id="oName" type="search" placeholder="Ник или класс" aria-label="Искать в составе рейда"></div>
 <div id="oLegend"></div>
-<div id="oRows"></div></div></dialog>
+<div id="oRows"></div></div></main>
 
 <style>
 #guildCalendar{margin:8px 0;color:#e3edf8;border:1px solid #554630;border-radius:8px;background:#111b28}
@@ -310,7 +318,8 @@ header h1.guildLogo{display:flex;align-items:center;gap:12px}
  }
  if(!e.people.length)add(s,'small','Нет ответов в выгрузке');
  }
- document.querySelector('main header').after(root);
+ if(document.documentElement.classList.contains('raid-page'))document.querySelector('#ony .otop').after(root);
+ else document.querySelector('main header').after(root);
  }catch{}
 })();
 </script><script>

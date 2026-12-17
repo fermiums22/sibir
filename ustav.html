@@ -63,94 +63,101 @@ dialog p{margin:0}
 #ranks dt{color:#a7dafa}
 #camp strong{color:#ffb6a9}
 @media(min-width:801px) and (max-height:530px){nav{position:static}}
+.number{color:#efc57f;text-decoration:none;font:17px/1.6 Georgia,serif}
+.rule{grid-template-columns:2.6em 1fr}
+.rule aside{margin:0}
+dl div{grid-template-columns:195px 1fr}
+dt .number{display:inline-block;min-width:42px}
+.rule:has(.number:target),dl div:has(.number:target){background:#304155;outline:1px solid #956e3d}
+@media(max-width:560px){nav a{font-size:13px;padding:6px}.rule{gap:4px}section{padding:16px}}
 </style>
 <link rel="stylesheet" href="menu.css"></head>
 <body id="top">
-<div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html">Экипировка</a><a href="gear.html#onyxia">Рейд</a><a href="ustav.html" aria-current="page">Устав</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div>
+<div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html">Экипировка</a><a href="gear.html?view=raid">Рейд</a><a href="ustav.html" aria-current="page">Устав</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div>
 <main>
 <div class="hero"><div><small>Сибирь &nbsp; / &nbsp; WoW Forever</small><h1>Устав гильдии</h1><p>Жизнь гильдии, звания и правила рейдов</p></div><img src="sibir.webp" alt="Медведь и надпись СИБИРЬ"></div>
 <div class="layout">
-<nav aria-label="Разделы устава"><small>Содержание</small><a href="#camp">Атмосфера у костра</a><a href="#taiga">Законы тайги</a><a href="#events">Рейды и БГ</a><a href="#ranks">Звания гильдии</a><a href="#general">Подготовка к рейду</a><a href="#entry">Доступ в рейд</a><a href="#loot">Распределение добычи</a><a href="#terms">Термины</a></nav>
+<nav aria-label="Разделы устава"><small>Содержание</small><a href="#camp">1. Атмосфера у костра</a><a href="#taiga">2. Законы тайги</a><a href="#events">3. Рейды и БГ</a><a href="#ranks">4. Звания гильдии</a><a href="#general">5. Подготовка к рейду</a><a href="#entry">6. Доступ в рейд</a><a href="#loot">7. Распределение добычи</a><a href="#terms">8. Термины</a></nav>
 <article>
-<section id="camp"><h2>Общие положения и атмосфера у костра</h2>
+<section id="camp"><h2>1. Общие положения и атмосфера у костра</h2>
 <div class="rule" id="rule-1-1"><a href="#rule-1-1">1.1</a><p>«СИБИРЬ» — наш общий уютный дом для игроков из Сибири, с Дальнего Востока и всех, кому близок наш часовой пояс. Мы здесь, чтобы отдыхать и получать удовольствие от игры среди своих.</p></div>
 <div class="rule" id="rule-1-2"><a href="#rule-1-2">1.2</a><p>Чат гильдии и голосовые каналы — зона комфорта. Токсичность, ругань, оскорбления согильдийцев и разжигание конфликтов запрещены.</p></div>
 <div class="rule" id="rule-1-3"><a href="#rule-1-3">1.3</a><p>Обсуждать политику, религию и межнациональные темы запрещено в любой форме. За нарушение — <strong>немедленное исключение из гильдии</strong>.</p></div>
 </section>
-<section id="taiga"><h2>Законы тайги</h2>
+<section id="taiga"><h2>2. Законы тайги</h2>
 <div class="rule" id="rule-2-1"><a href="#rule-2-1">2.1</a><p>Один за всех и все за одного. Помогайте согильдийцам с групповыми заданиями и сложными боссами в подземельях. Если умеете создавать дефицитные вещи, помогите с сумками, экипировкой и <a class="term" href="#term-consumables" aria-haspopup="dialog">химией</a>. Сибиряк сибиряка в беде не бросает.</p></div>
 <div class="rule" id="rule-2-2"><a href="#rule-2-2">2.2</a><p>Если на наших напали в открытом мире (<a class="term" href="#term-pvp" aria-haspopup="dialog">World PvP</a>), не проходим мимо. Видишь призыв о помощи — собери отряд, лети на выручку и устрой врагам горячий приём.</p></div>
 </section>
-<section id="events"><h2>Охотничий промысел — рейды и БГ</h2>
+<section id="events"><h2>3. Охотничий промысел — рейды и БГ</h2>
 <div class="rule" id="rule-3-1"><a href="#rule-3-1">3.1</a><p>Наша цель — спокойно, без нервов собрать крепкую и сыгранную команду для освоения рейдов и регулярных походов на <a class="term" href="#term-bg" aria-haspopup="dialog">поля боя</a> в удобное для нас время.</p></div>
 <div class="rule" id="rule-3-2"><a href="#rule-3-2">3.2</a><p>Планируемое начало рейдов (<a class="term" href="#term-rt" aria-haspopup="dialog">РТ</a>)<span class="time">Среда, пятница и суббота · 16:00 МСК</span>В Сибири в это время уже вечер.</p></div>
 <div class="rule" id="rule-3-3"><a href="#rule-3-3">3.3</a><p>Запись в рейды и <a class="term" href="#term-premade" aria-haspopup="dialog">БГ-примейды</a> проходит в <a href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord гильдии ↗</a>. Записался — обязан прийти вовремя и в полной боевой готовности. Заранее почини экипировку, приготовь <a class="term" href="#term-consumables" aria-haspopup="dialog">химию</a> и еду.</p></div>
-<div class="rule" id="rule-3-4"><a href="#rule-3-4">3.4</a><p>Во время ключевых событий <a class="term" href="#term-pve" aria-haspopup="dialog">PvE</a> и <a class="term" href="#term-pvp" aria-haspopup="dialog">PvP</a> беспрекословно выполняем команды <a href="#voevoda">Воеводы</a> или назначенных <a href="#sotnik">Сотников</a> (офицеров или <a class="term" href="#term-rl" aria-haspopup="dialog">РЛов</a>). Флуд во время боя запрещён.</p></div>
+<div class="rule" id="rule-3-4"><a href="#rule-3-4">3.4</a><p>Во время ключевых событий <a class="term" href="#term-pve" aria-haspopup="dialog">PvE</a> и <a class="term" href="#term-pvp" aria-haspopup="dialog">PvP</a> беспрекословно выполняем команды <a class="term" aria-haspopup="dialog" href="#voevoda">Воеводы</a> или назначенных <a class="term" aria-haspopup="dialog" href="#sotnik">Сотников</a> (офицеров или <a class="term" href="#term-rl" aria-haspopup="dialog">РЛов</a>). Флуд во время боя запрещён.</p></div>
 </section>
-<section id="ranks"><h2>Сибирская иерархия</h2><dl>
-<div id="voevoda"><dt>Воевода</dt><dd>Глава нашего дома (<a class="term" href="#term-gm" aria-haspopup="dialog">ГМ</a>).</dd></div>
-<div id="sotnik"><dt>Сотник</dt><dd>Помощник главы. Отвечает за подземелья, <a class="term" href="#term-pvp" aria-haspopup="dialog">PvP</a>, тактику и порядок.</dd></div>
-<div id="druzhinnik"><dt>Дружинник</dt><dd>Опытный таёжный волк. Дружинники — будущий рейдовый <a class="term" href="#term-static" aria-haspopup="dialog">статик</a> и основа PvP-команды.</dd></div>
-<div id="vityaz"><dt>Витязь</dt><dd>Проверенный соратник с доступом к <a class="term" href="#term-bank" aria-haspopup="dialog">банку гильдии</a>.</dd></div>
-<div id="ratnik"><dt>Ратник</dt><dd>Полноправный член нашего братства.</dd></div>
-<div id="rekrut"><dt>Рекрут</dt><dd>Новичок, который проходит акклиматизацию. Статус снимается через неделю активной игры.</dd></div>
+<section id="ranks"><h2>4. Сибирская иерархия</h2><dl>
+<div id="voevoda"><dt><a class="number" id="rule-4-1" href="#rule-4-1">4.1</a> <a class="term" href="#voevoda" aria-haspopup="dialog"><span>Воевода</span></a></dt><dd>Глава нашего дома (<a class="term" href="#term-gm" aria-haspopup="dialog">ГМ</a>).</dd></div>
+<div id="sotnik"><dt><a class="number" id="rule-4-2" href="#rule-4-2">4.2</a> <a class="term" href="#sotnik" aria-haspopup="dialog"><span>Сотник</span></a></dt><dd>Помощник главы. Отвечает за подземелья, <a class="term" href="#term-pvp" aria-haspopup="dialog">PvP</a>, тактику и порядок.</dd></div>
+<div id="druzhinnik"><dt><a class="number" id="rule-4-3" href="#rule-4-3">4.3</a> <a class="term" href="#druzhinnik" aria-haspopup="dialog"><span>Дружинник</span></a></dt><dd>Опытный таёжный волк. Дружинники — будущий рейдовый <a class="term" href="#term-static" aria-haspopup="dialog">статик</a> и основа PvP-команды.</dd></div>
+<div id="vityaz"><dt><a class="number" id="rule-4-4" href="#rule-4-4">4.4</a> <a class="term" href="#vityaz" aria-haspopup="dialog"><span>Витязь</span></a></dt><dd>Проверенный соратник с доступом к <a class="term" href="#term-bank" aria-haspopup="dialog">банку гильдии</a>.</dd></div>
+<div id="ratnik"><dt><a class="number" id="rule-4-5" href="#rule-4-5">4.5</a> <a class="term" href="#ratnik" aria-haspopup="dialog"><span>Ратник</span></a></dt><dd>Полноправный член нашего братства.</dd></div>
+<div id="rekrut"><dt><a class="number" id="rule-4-6" href="#rule-4-6">4.6</a> <a class="term" href="#rekrut" aria-haspopup="dialog"><span>Рекрут</span></a></dt><dd>Новичок, который проходит акклиматизацию. Статус снимается через неделю активной игры.</dd></div>
 </dl></section>
-<section id="general"><h2>Подготовка к рейду</h2>
-<p>Гильдия «СИБИРЬ» не ставит целью добиться максимального прогресса за минимальное время.</p>
-<p>Мы приветствуем усилия игроков, которые помогают рейду справиться с боссами. Для подготовки достаточно базовой <a class="term" href="#term-consumables" aria-haspopup="dialog">химии</a> и <a class="term" href="#term-enchants" aria-haspopup="dialog">чарок</a> по <a class="term" href="#term-guide" aria-haspopup="dialog">гайду</a> для вашего класса и специализации.</p>
-<p>Во время рейда все участники находятся в голосовом чате. Лидер рейда (<a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a>) выбирает <a href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a> или внутриигровую голосовую связь.</p></section>
-<section id="entry"><h2>Доступ в рейд</h2>
-<ol><li>До записи получите <strong><a class="term" href="#term-attune" aria-haspopup="dialog">атюн</a></strong> — допуск персонажа в конкретный рейд.</li>
-<li>Напишите в <a href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord гильдии ↗</a>, что хотите участвовать. Укажите <a class="term" href="#term-main" aria-haspopup="dialog">мэйн спек</a> и <a class="term" href="#term-gs" aria-haspopup="dialog">ГС</a> по аддону <a href="https://www.curseforge.com/wow/addons/gearscore-forever" target="_blank" rel="noopener noreferrer">GearScore Forever ↗</a>.</li></ol>
+<section id="general"><h2>5. Подготовка к рейду</h2>
+<div class="rule"><a class="number" id="rule-5-1" href="#rule-5-1">5.1</a><p>Гильдия «СИБИРЬ» не ставит целью добиться максимального прогресса за минимальное время.</p></div>
+<div class="rule"><a class="number" id="rule-5-2" href="#rule-5-2">5.2</a><p>Мы приветствуем усилия игроков, которые помогают рейду справиться с боссами. Для подготовки достаточно базовой <a class="term" href="#term-consumables" aria-haspopup="dialog">химии</a> и <a class="term" href="#term-enchants" aria-haspopup="dialog">чарок</a> по <a class="term" href="#term-guide" aria-haspopup="dialog">гайду</a> для вашего класса и специализации.</p></div>
+<div class="rule"><a class="number" id="rule-5-3" href="#rule-5-3">5.3</a><p>Во время рейда все участники находятся в голосовом чате. Лидер рейда (<a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a>) выбирает <a href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a> или внутриигровую голосовую связь.</p></div></section>
+<section id="entry"><h2>6. Доступ в рейд</h2>
+<div class="rule"><a class="number" id="rule-6-1" href="#rule-6-1">6.1</a><p>До записи получите <strong><a class="term" href="#term-attune" aria-haspopup="dialog">атюн</a></strong> — допуск персонажа в конкретный рейд.</p></div>
+<div class="rule"><a class="number" id="rule-6-2" href="#rule-6-2">6.2</a><p>Напишите в <a href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord гильдии ↗</a>, что хотите участвовать. Укажите <a class="term" href="#term-main" aria-haspopup="dialog">мэйн спек</a> и <a class="term" href="#term-gs" aria-haspopup="dialog">ГС</a> по аддону <a href="https://www.curseforge.com/wow/addons/gearscore-forever" target="_blank" rel="noopener noreferrer">GearScore Forever ↗</a>.</p></div>
 <aside id="onyxia"><p><strong>Как проверить <a class="term" href="#term-attune" aria-haspopup="dialog">атюн</a> на Ониксию?</strong></p>
 <p>Проверьте сумки персонажа, которым идёте в рейд. Для входа в Логово Ониксии нужен <a href="https://www.wowhead.com/forever/ru/item=16309" target="_blank" rel="noopener noreferrer">Амулет Пламени дракона ↗</a>. Надевать его не нужно. Если амулет в банке, заберите его перед рейдом.</p>
 <p>Если вы ещё не начинали цепочку за Орду, первое задание — «<a href="https://www.wowhead.com/forever/ru/quest=4903" target="_blank" rel="noopener noreferrer">Приказ полководца ↗</a>».</p>
 <p><a href="https://www.icy-veins.com/wow-forever/onyxia-attunement" target="_blank" rel="noopener noreferrer">Как получить допуск за Орду · Icy Veins, англ. ↗</a></p></aside>
-<p>У новых участников проверяют готовность к выбранной роли, в том числе основную специализацию, <a class="term" href="#term-enchants" aria-haspopup="dialog">чарки</a> и наличие <a class="term" href="#term-consumables" aria-haspopup="dialog">химии</a>.</p>
-<p>Если игроков не хватает, <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> может пригласить участников из других гильдий или игроков без гильдии.</p></section>
-<section id="loot"><h2>Распределение добычи</h2>
-<p>За распределение добычи отвечает <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a>. По его команде желающие получить предмет пишут в чат <code><a class="term" href="#term-roll" aria-haspopup="dialog">/roll</a></code>.</p>
-<aside>На каждый предмет можно сделать <strong>один <a class="term" href="#term-roll" aria-haspopup="dialog">ролл</a></strong> за отведённое время. Приоритет у <a class="term" href="#term-main" aria-haspopup="dialog">мэйн спека</a>, затем у <a class="term" href="#term-off" aria-haspopup="dialog">офф спека</a>. <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> передаёт предмет игроку с наибольшим результатом.</aside>
+<div class="rule"><a class="number" id="rule-6-3" href="#rule-6-3">6.3</a><p>У новых участников проверяют готовность к выбранной роли, в том числе основную специализацию, <a class="term" href="#term-enchants" aria-haspopup="dialog">чарки</a> и наличие <a class="term" href="#term-consumables" aria-haspopup="dialog">химии</a>.</p></div>
+<div class="rule"><a class="number" id="rule-6-4" href="#rule-6-4">6.4</a><p>Если игроков не хватает, <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> может пригласить участников из других гильдий или игроков без гильдии.</p></div></section>
+<section id="loot"><h2>7. Распределение добычи</h2>
+<div class="rule"><a class="number" id="rule-7-1" href="#rule-7-1">7.1</a><p>За распределение добычи отвечает <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a>. По его команде желающие получить предмет пишут в чат <code><a class="term" href="#term-roll" aria-haspopup="dialog">/roll</a></code>.</p></div>
+<div class="rule"><a class="number" id="rule-7-2" href="#rule-7-2">7.2</a><aside>На каждый предмет можно сделать <strong>один <a class="term" href="#term-roll" aria-haspopup="dialog">ролл</a></strong> за отведённое время. Приоритет у <a class="term" href="#term-main" aria-haspopup="dialog">мэйн спека</a>, затем у <a class="term" href="#term-off" aria-haspopup="dialog">офф спека</a>. <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> передаёт предмет игроку с наибольшим результатом.</aside></div>
 <h3>Что разыгрываем</h3>
-<ul><li><a class="term" href="#term-recipes" aria-haspopup="dialog">Рецепты</a> для профессий.</li><li>Экипировку редкого качества и выше — синие, фиолетовые и оранжевые предметы.</li><li>Квестовые предметы, включая головы боссов и кристаллы.</li></ul>
+<div class="rule"><a class="number" id="rule-7-3" href="#rule-7-3">7.3</a><p><a class="term" href="#term-recipes" aria-haspopup="dialog">Рецепты</a> для профессий.</p></div><div class="rule"><a class="number" id="rule-7-4" href="#rule-7-4">7.4</a><p>Экипировку редкого качества и выше — синие, фиолетовые и оранжевые предметы.</p></div><div class="rule"><a class="number" id="rule-7-5" href="#rule-7-5">7.5</a><p>Квестовые предметы, включая головы боссов и кристаллы.</p></div>
 <h3>Кто может участвовать в <a class="term" href="#term-roll" aria-haspopup="dialog">ролле</a></h3>
-<ul><li>Предмет должен соответствовать классу и <a class="term" href="#term-main" aria-haspopup="dialog">мэйн спеку</a> игрока. Исключение составляют <a class="term" href="#term-boe" aria-haspopup="dialog">БОЕшки</a>.</li><li>Игрок ещё не получал такую добычу. Ограничение не распространяется на расходники, в том числе пули, стрелы и <a class="term" href="#term-consumables" aria-haspopup="dialog">химию</a>.</li><li>Для ролла на квестовый предмет у игрока должно быть взято соответствующее задание.</li></ul>
-<p><strong><a class="term" href="#term-boe" aria-haspopup="dialog">БОЕшки</a> редкого качества и выше</strong> могут <a class="term" href="#term-roll" aria-haspopup="dialog">роллить</a> все участники рейда, включая <a class="term" href="#term-pug" aria-haspopup="dialog">пугов</a>.</p>
-<p>Передать выигранный предмет другому участнику можно только по согласованию с <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> и другими участниками рейда.</p>
+<div class="rule"><a class="number" id="rule-7-6" href="#rule-7-6">7.6</a><p>Предмет должен соответствовать классу и <a class="term" href="#term-main" aria-haspopup="dialog">мэйн спеку</a> игрока. Исключение составляют <a class="term" href="#term-boe" aria-haspopup="dialog">БОЕшки</a>.</p></div><div class="rule"><a class="number" id="rule-7-7" href="#rule-7-7">7.7</a><p>Игрок ещё не получал такую добычу. Ограничение не распространяется на расходники, в том числе пули, стрелы и <a class="term" href="#term-consumables" aria-haspopup="dialog">химию</a>.</p></div><div class="rule"><a class="number" id="rule-7-8" href="#rule-7-8">7.8</a><p>Для ролла на квестовый предмет у игрока должно быть взято соответствующее задание.</p></div>
+<div class="rule"><a class="number" id="rule-7-9" href="#rule-7-9">7.9</a><p><strong><a class="term" href="#term-boe" aria-haspopup="dialog">БОЕшки</a> редкого качества и выше</strong> могут <a class="term" href="#term-roll" aria-haspopup="dialog">роллить</a> все участники рейда, включая <a class="term" href="#term-pug" aria-haspopup="dialog">пугов</a>.</p></div>
+<div class="rule"><a class="number" id="rule-7-10" href="#rule-7-10">7.10</a><p>Передать выигранный предмет другому участнику можно только по согласованию с <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> и другими участниками рейда.</p></div>
 <h3><a class="term" href="#term-green" aria-haspopup="dialog">Зелёнка</a> и невостребованная добыча</h3>
-<p><a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> забирает <a class="term" href="#term-green" aria-haspopup="dialog">зелёнку</a> и невостребованную добычу. Если в рейде есть <a class="term" href="#term-enchanter" aria-haspopup="dialog">чантер</a>, <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> передаёт ему <a class="term" href="#term-green" aria-haspopup="dialog">зелёнку</a> на <a class="term" href="#term-disenchant" aria-haspopup="dialog">дизинчант</a>. Полученные реагенты <a class="term" href="#term-enchanter" aria-haspopup="dialog">чантер</a> возвращает <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a>.</p>
-<p>После рейда <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> кладёт невостребованную добычу и реагенты от <a class="term" href="#term-disenchant" aria-haspopup="dialog">дизинчанта</a> в <a class="term" href="#term-bank" aria-haspopup="dialog">банк гильдии</a> или отправляет их <a class="term" href="#term-gm" aria-haspopup="dialog">ГМу</a> по игровой почте.</p></section>
-<section id="terms"><h2>Термины</h2><dl>
-<div id="term-guild"><dt>ГИ</dt><dd>гильдия «СИБИРЬ»</dd></div>
-<div id="term-gm"><dt>ГМ</dt><dd>глава гильдии. В «СИБИРИ» это Воевода</dd></div>
-<div id="term-bank"><dt>ГБ</dt><dd>банк гильдии</dd></div>
-<div id="term-bg"><dt>БГ</dt><dd>поле боя, где две команды игроков сражаются за победу</dd></div>
-<div id="term-premade"><dt>БГ-примейд</dt><dd>группа игроков, которая заранее собирается и вместе встаёт в очередь на поле боя</dd></div>
-<div id="term-pvp"><dt>PvP</dt><dd>бой против других игроков. World PvP — сражения с игроками в открытом мире</dd></div>
-<div id="term-pve"><dt>PvE</dt><dd>бой против противников под управлением игры, например боссов в подземельях и рейдах</dd></div>
-<div id="term-static"><dt>Статик</dt><dd>постоянная группа игроков, которая регулярно ходит в рейды одним составом</dd></div>
-<div id="term-rt"><dt>РТ</dt><dd>момент начала рейда</dd></div>
-<div id="term-ro"><dt>РО</dt><dd>момент окончания рейда</dd></div>
-<div id="term-mt"><dt>МТ</dt><dd>главный танк. Участник рейда в специализации «Защита», выполняющий роль главного танка</dd></div>
-<div id="term-ot"><dt>ОТ</dt><dd>второй танк. Участник рейда в специализации «Защита», выполняющий роль второго танка</dd></div>
-<div id="term-rl"><dt>РЛ</dt><dd>лидер рейда. Участник рейда, который координирует действия всего рейда</dd></div>
-<div id="term-pug"><dt>ПУГИ</dt><dd>участники рейда, которые не состоят в гильдии «СИБИРЬ»</dd></div>
-<div id="term-melee"><dt>МДД</dt><dd>игрок в специализации, позволяющей наносить урон в ближнем бою</dd></div>
-<div id="term-ranged"><dt>РДД</dt><dd>игрок в специализации, позволяющей наносить урон в дальнем бою</dd></div>
-<div id="term-heal"><dt>ХИЛ</dt><dd>игрок в специализации, позволяющей исцелять других игроков</dd></div>
-<div id="term-gs"><dt>ГС</dt><dd>оценка экипировки игрока по аддону <a href="https://www.curseforge.com/wow/addons/gearscore-forever" target="_blank" rel="noopener noreferrer">GearScore Forever ↗</a></dd></div>
-<div id="term-roll"><dt>РОЛЛ</dt><dd>команда <code>/roll</code> в чате для розыгрыша одного предмета добычи</dd></div>
-<div id="term-main"><dt>МЭЙН СПЕК</dt><dd>специализация игрока, в которой он посещает рейд</dd></div>
-<div id="term-off"><dt>ОФФ СПЕК</dt><dd>дополнительная специализация персонажа. Например, если вы идёте в рейд хилом, а в другое время играете за бойца, специализация бойца — ваш офф спек</dd></div>
-<div id="term-boe"><dt>БОЕшка</dt><dd>вещь, которая становится персональной при надевании. До этого её можно передать другому игроку или продать на аукционе</dd></div>
-<div id="term-green"><dt>ЗЕЛЕНКА</dt><dd>предмет экипировки необычного качества, название которого отображается зеленым цветом</dd></div>
-<div id="term-recipes"><dt>РЕЦЫ</dt><dd>рецепты для различных профессий, например чертежи, схемы, формулы, книги и т. п.</dd></div>
-<div id="term-attune"><dt>АТЮН</dt><dd>допуск персонажа в конкретный рейд. Обычно для этого нужно выполнить цепочку заданий. <a href="#onyxia">Как проверить допуск на Ониксию</a></dd></div>
-<div id="term-enchanter"><dt>ЧАНТЕР</dt><dd>игрок, который выучил профессию «Зачарование»</dd></div>
-<div id="term-disenchant"><dt>ДИЗИНЧАНТ</dt><dd>операция распыления предмета экипировки с целью получить реагенты для зачарования</dd></div>
-<div id="term-enchants"><dt>ЧАРКИ</dt><dd>зачарования, накладки и другие улучшения экипировки, повышающие характеристики персонажа</dd></div>
-<div id="term-consumables"><dt>ХИМИЯ</dt><dd>еда, настои, зелья и другие расходуемые предметы, которые временно повышают характеристики игрока</dd></div>
-<div id="term-guide"><dt>ГАЙД</dt><dd>руководство на <a href="https://www.wowhead.com/forever/ru/" target="_blank" rel="noopener noreferrer">Wowhead ↗</a> или похожем сайте об особенностях класса или специализации с рекомендациями по выбору экипировки, химии и чарок</dd></div>
+<div class="rule"><a class="number" id="rule-7-11" href="#rule-7-11">7.11</a><p><a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> забирает <a class="term" href="#term-green" aria-haspopup="dialog">зелёнку</a> и невостребованную добычу. Если в рейде есть <a class="term" href="#term-enchanter" aria-haspopup="dialog">чантер</a>, <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> передаёт ему <a class="term" href="#term-green" aria-haspopup="dialog">зелёнку</a> на <a class="term" href="#term-disenchant" aria-haspopup="dialog">дизинчант</a>. Полученные реагенты <a class="term" href="#term-enchanter" aria-haspopup="dialog">чантер</a> возвращает <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a>.</p></div>
+<div class="rule"><a class="number" id="rule-7-12" href="#rule-7-12">7.12</a><p>После рейда <a class="term" href="#term-rl" aria-haspopup="dialog">РЛ</a> кладёт невостребованную добычу и реагенты от <a class="term" href="#term-disenchant" aria-haspopup="dialog">дизинчанта</a> в <a class="term" href="#term-bank" aria-haspopup="dialog">банк гильдии</a> или отправляет их <a class="term" href="#term-gm" aria-haspopup="dialog">ГМу</a> по игровой почте.</p></div></section>
+<section id="terms"><h2>8. Термины</h2><dl>
+<div id="term-guild"><dt><a class="number" id="rule-8-1" href="#rule-8-1">8.1</a> <a class="term" href="#term-guild" aria-haspopup="dialog"><span>ГИ</span></a></dt><dd>гильдия «СИБИРЬ»</dd></div>
+<div id="term-gm"><dt><a class="number" id="rule-8-2" href="#rule-8-2">8.2</a> <a class="term" href="#term-gm" aria-haspopup="dialog"><span>ГМ</span></a></dt><dd>глава гильдии. В «СИБИРИ» это Воевода</dd></div>
+<div id="term-bank"><dt><a class="number" id="rule-8-3" href="#rule-8-3">8.3</a> <a class="term" href="#term-bank" aria-haspopup="dialog"><span>ГБ</span></a></dt><dd>банк гильдии</dd></div>
+<div id="term-bg"><dt><a class="number" id="rule-8-4" href="#rule-8-4">8.4</a> <a class="term" href="#term-bg" aria-haspopup="dialog"><span>БГ</span></a></dt><dd>поле боя, где две команды игроков сражаются за победу</dd></div>
+<div id="term-premade"><dt><a class="number" id="rule-8-5" href="#rule-8-5">8.5</a> <a class="term" href="#term-premade" aria-haspopup="dialog"><span>БГ-примейд</span></a></dt><dd>группа игроков, которая заранее собирается и вместе встаёт в очередь на поле боя</dd></div>
+<div id="term-pvp"><dt><a class="number" id="rule-8-6" href="#rule-8-6">8.6</a> <a class="term" href="#term-pvp" aria-haspopup="dialog"><span>PvP</span></a></dt><dd>бой против других игроков. World PvP — сражения с игроками в открытом мире</dd></div>
+<div id="term-pve"><dt><a class="number" id="rule-8-7" href="#rule-8-7">8.7</a> <a class="term" href="#term-pve" aria-haspopup="dialog"><span>PvE</span></a></dt><dd>бой против противников под управлением игры, например боссов в подземельях и рейдах</dd></div>
+<div id="term-static"><dt><a class="number" id="rule-8-8" href="#rule-8-8">8.8</a> <a class="term" href="#term-static" aria-haspopup="dialog"><span>Статик</span></a></dt><dd>постоянная группа игроков, которая регулярно ходит в рейды одним составом</dd></div>
+<div id="term-rt"><dt><a class="number" id="rule-8-9" href="#rule-8-9">8.9</a> <a class="term" href="#term-rt" aria-haspopup="dialog"><span>РТ</span></a></dt><dd>момент начала рейда</dd></div>
+<div id="term-ro"><dt><a class="number" id="rule-8-10" href="#rule-8-10">8.10</a> <a class="term" href="#term-ro" aria-haspopup="dialog"><span>РО</span></a></dt><dd>момент окончания рейда</dd></div>
+<div id="term-mt"><dt><a class="number" id="rule-8-11" href="#rule-8-11">8.11</a> <a class="term" href="#term-mt" aria-haspopup="dialog"><span>МТ</span></a></dt><dd>главный танк. Участник рейда в специализации «Защита», выполняющий роль главного танка</dd></div>
+<div id="term-ot"><dt><a class="number" id="rule-8-12" href="#rule-8-12">8.12</a> <a class="term" href="#term-ot" aria-haspopup="dialog"><span>ОТ</span></a></dt><dd>второй танк. Участник рейда в специализации «Защита», выполняющий роль второго танка</dd></div>
+<div id="term-rl"><dt><a class="number" id="rule-8-13" href="#rule-8-13">8.13</a> <a class="term" href="#term-rl" aria-haspopup="dialog"><span>РЛ</span></a></dt><dd>лидер рейда. Участник рейда, который координирует действия всего рейда</dd></div>
+<div id="term-pug"><dt><a class="number" id="rule-8-14" href="#rule-8-14">8.14</a> <a class="term" href="#term-pug" aria-haspopup="dialog"><span>ПУГИ</span></a></dt><dd>участники рейда, которые не состоят в гильдии «СИБИРЬ»</dd></div>
+<div id="term-melee"><dt><a class="number" id="rule-8-15" href="#rule-8-15">8.15</a> <a class="term" href="#term-melee" aria-haspopup="dialog"><span>МДД</span></a></dt><dd>игрок в специализации, позволяющей наносить урон в ближнем бою</dd></div>
+<div id="term-ranged"><dt><a class="number" id="rule-8-16" href="#rule-8-16">8.16</a> <a class="term" href="#term-ranged" aria-haspopup="dialog"><span>РДД</span></a></dt><dd>игрок в специализации, позволяющей наносить урон в дальнем бою</dd></div>
+<div id="term-heal"><dt><a class="number" id="rule-8-17" href="#rule-8-17">8.17</a> <a class="term" href="#term-heal" aria-haspopup="dialog"><span>ХИЛ</span></a></dt><dd>игрок в специализации, позволяющей исцелять других игроков</dd></div>
+<div id="term-gs"><dt><a class="number" id="rule-8-18" href="#rule-8-18">8.18</a> <a class="term" href="#term-gs" aria-haspopup="dialog"><span>ГС</span></a></dt><dd>оценка экипировки игрока по аддону <a href="https://www.curseforge.com/wow/addons/gearscore-forever" target="_blank" rel="noopener noreferrer">GearScore Forever ↗</a></dd></div>
+<div id="term-roll"><dt><a class="number" id="rule-8-19" href="#rule-8-19">8.19</a> <a class="term" href="#term-roll" aria-haspopup="dialog"><span>РОЛЛ</span></a></dt><dd>команда <code>/roll</code> в чате для розыгрыша одного предмета добычи</dd></div>
+<div id="term-main"><dt><a class="number" id="rule-8-20" href="#rule-8-20">8.20</a> <a class="term" href="#term-main" aria-haspopup="dialog"><span>МЭЙН СПЕК</span></a></dt><dd>специализация игрока, в которой он посещает рейд</dd></div>
+<div id="term-off"><dt><a class="number" id="rule-8-21" href="#rule-8-21">8.21</a> <a class="term" href="#term-off" aria-haspopup="dialog"><span>ОФФ СПЕК</span></a></dt><dd>дополнительная специализация персонажа. Например, если вы идёте в рейд хилом, а в другое время играете за бойца, специализация бойца — ваш офф спек</dd></div>
+<div id="term-boe"><dt><a class="number" id="rule-8-22" href="#rule-8-22">8.22</a> <a class="term" href="#term-boe" aria-haspopup="dialog"><span>БОЕшка</span></a></dt><dd>вещь, которая становится персональной при надевании. До этого её можно передать другому игроку или продать на аукционе</dd></div>
+<div id="term-green"><dt><a class="number" id="rule-8-23" href="#rule-8-23">8.23</a> <a class="term" href="#term-green" aria-haspopup="dialog"><span>ЗЕЛЕНКА</span></a></dt><dd>предмет экипировки необычного качества, название которого отображается зеленым цветом</dd></div>
+<div id="term-recipes"><dt><a class="number" id="rule-8-24" href="#rule-8-24">8.24</a> <a class="term" href="#term-recipes" aria-haspopup="dialog"><span>РЕЦЫ</span></a></dt><dd>рецепты для различных профессий, например чертежи, схемы, формулы, книги и т. п.</dd></div>
+<div id="term-attune"><dt><a class="number" id="rule-8-25" href="#rule-8-25">8.25</a> <a class="term" href="#term-attune" aria-haspopup="dialog"><span>АТЮН</span></a></dt><dd>допуск персонажа в конкретный рейд. Обычно для этого нужно выполнить цепочку заданий. <a href="#onyxia">Как проверить допуск на Ониксию</a></dd></div>
+<div id="term-enchanter"><dt><a class="number" id="rule-8-26" href="#rule-8-26">8.26</a> <a class="term" href="#term-enchanter" aria-haspopup="dialog"><span>ЧАНТЕР</span></a></dt><dd>игрок, который выучил профессию «Зачарование»</dd></div>
+<div id="term-disenchant"><dt><a class="number" id="rule-8-27" href="#rule-8-27">8.27</a> <a class="term" href="#term-disenchant" aria-haspopup="dialog"><span>ДИЗИНЧАНТ</span></a></dt><dd>операция распыления предмета экипировки с целью получить реагенты для зачарования</dd></div>
+<div id="term-enchants"><dt><a class="number" id="rule-8-28" href="#rule-8-28">8.28</a> <a class="term" href="#term-enchants" aria-haspopup="dialog"><span>ЧАРКИ</span></a></dt><dd>зачарования, накладки и другие улучшения экипировки, повышающие характеристики персонажа</dd></div>
+<div id="term-consumables"><dt><a class="number" id="rule-8-29" href="#rule-8-29">8.29</a> <a class="term" href="#term-consumables" aria-haspopup="dialog"><span>ХИМИЯ</span></a></dt><dd>еда, настои, зелья и другие расходуемые предметы, которые временно повышают характеристики игрока</dd></div>
+<div id="term-guide"><dt><a class="number" id="rule-8-30" href="#rule-8-30">8.30</a> <a class="term" href="#term-guide" aria-haspopup="dialog"><span>ГАЙД</span></a></dt><dd>руководство на <a href="https://www.wowhead.com/forever/ru/" target="_blank" rel="noopener noreferrer">Wowhead ↗</a> или похожем сайте об особенностях класса или специализации с рекомендациями по выбору экипировки, химии и чарок</dd></div>
 </dl></section>
 </article></div></main>
 <footer><a href="gear.html">← К экипировке</a><a href="#top">Наверх ↑</a><a href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord гильдии ↗</a></footer>
@@ -163,8 +170,12 @@ if(box.showModal){
   const term=document.querySelector(a.hash);
   if(!term)return;
   e.preventDefault();
-  box.querySelector('h2').textContent=term.querySelector('dt').textContent;
+  box.querySelector('h2').textContent=term.querySelector('dt span').textContent;
   box.querySelector('p').replaceChildren(...Array.from(term.querySelector('dd').childNodes,n=>n.cloneNode(true)));
+  for(const a of box.querySelectorAll('p a.term')){
+   const origin=document.querySelector(a.hash+' dt span');
+   a.onclick=e=>{e.preventDefault();e.stopPropagation();box.close();origin?.click()};
+  }
   box.showModal();
  }));
  box.onclick=e=>{if(e.target===box||e.target.closest('button,a'))box.close()};

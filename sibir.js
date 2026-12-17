@@ -39,7 +39,7 @@ function populate(){
  list.replaceChildren(new Option('Гильдия · '+members.length+'   /   Выбери своего персонажа…',''));
  for(const p of sortedRoster){
   const c=data.find(d=>d.slug===p.slug);
-  const text=[p.name,c.name,p.spec,p.role,p.latest?.level||p.level,(p.latest?.gs??'—')+' ГС'].filter(Boolean).join(' · ');
+  const text=[p.name,c.name,p.spec&&('На рейд · '+p.spec),p.role,p.latest?.level||p.level,(p.latest?.gs??'—')+' ГС'].filter(Boolean).join(' · ');
   if(norm(text).includes(filter))list.add(new Option(text,p.name));
  }
  list.value=member?.name||'';
@@ -94,6 +94,7 @@ function pairGear(worn,target){
  return pairs.sort((a,b)=>Number(a.same)-Number(b.same)||b.delta-a.delta)
 }
 function memberPanel(){
+ showArmory(member);
  
  document.body.classList.toggle('picked',!!member);
  el('members').value=member?.name||'';
@@ -124,7 +125,7 @@ function memberPanel(){
  const current=snapshot.gear;
  const date=snapshot.date.split('-').reverse().join('.');
  const origin=member;const role=origin?.role==='Уточнить'?'':origin?.role;
- const lines=[who,role&&('Роль · '+role),(member.preview?'Локальный комплект · ':member.stamp?'На рейд · ':'Профиль от ')+date,'ГС ≈ '+snapshot.gs];
+ const lines=[who,member.spec&&('На рейд · '+member.spec),role,(member.preview?'Локальный комплект · ':member.stamp?'Изменено вручную · ':'Профиль от ')+date,'ГС ≈ '+snapshot.gs];
  if(!member.spec)lines.push('Специализацию выбери вручную');
  
  
@@ -232,6 +233,7 @@ function equipCompare(snapshot){
 }
 
 function render(){
+ if(raidPage)return;
  if(kit.open)kit.close();
  const chooseSpec=(s)=>cls.builds.find(b=>b.spec===s&&b.phase===build.phase&&b.variant===build.variant)||cls.builds.find(b=>b.spec===s&&b.phase===build.phase)||cls.builds.find(b=>b.spec===s);
  choices('classes',data,cls,c=>{member=null;cls=c;build=chooseSpec(c.builds[0].spec)});
@@ -284,7 +286,7 @@ function render(){
   el('info').textContent='◆ '+build.parts.length+' ч. сета'+(rest?' + '+rest+' ч. T0.5':'')+'   ·   Остальные вещи из сборки «'+build.base+'»'+(build.parts.length===2?'   ·   Для второй крафтовой вещи нужен Rousing Seed Pod':'');
  }
  memberPanel();
- history.replaceState(null,'','#'+[data.indexOf(cls),cls.builds.indexOf(build)].join('-'));
+ history.replaceState(null,'',location.pathname+(member?'?player='+encodeURIComponent(member.name):'')+'#'+[data.indexOf(cls),cls.builds.indexOf(build)].join('-'));
 }
 const [a,b]=location.hash.slice(1).split('-').map(Number);
 if(data[a]?.builds[b]){
@@ -308,9 +310,14 @@ function showBuilds(id){
 el('query').onkeydown=e=>{if(e.key==='Enter')el('hits').querySelector('button')?.click();if(e.key==='Escape')el('hits').replaceChildren()};
 document.addEventListener('click',e=>{if(!e.composedPath().includes(el('searchbox')))el('hits').replaceChildren()});
 
-const raid=el('ony'),deepRaid=location.hash==='#onyxia';
+const raidPage=document.documentElement.classList.contains('raid-page');
+if(raidPage){
+ document.title='Ониксия · Готовность рейда · Сибирь';
+ document.querySelector('.menu [aria-current]').removeAttribute('aria-current');
+ document.querySelector('.menu a[href*="view=raid"]').setAttribute('aria-current','page');
+}
 const plan=[['Танки',3,'#87baff'],['Хилы',10,'#7adbb6'],['ДД + РДД',27,'#f1bc78']];
-let raidView='planned';let raidFilter='Все 60',raidHash='';
+let raidView='planned';let raidFilter='Все 60';
 const raidPool=(view=raidView)=>members.map((entry,i)=>{
  const p=view==='game'?baseProfiles[i]:entry;
  const c=data.find(d=>d.slug===p.slug),a=p.latest;
@@ -382,7 +389,7 @@ function drawRaid(){
  const term=norm(el('oName').value.trim());
  const filtered=rows.filter(r=>norm(r.p.name+' '+r.c.name).includes(term)&&matchRole(r,raidFilter))
  .sort((a,b)=>b.level-a.level||a.p.name.localeCompare(b.p.name,'ru'));
- el('oLegend').textContent=raidFilter+' · '+filtered.length+'   /   '+(planned?'Нажми на ник для назначения.':'Нажми на ник для сравнения.')+'';
+ el('oLegend').textContent=raidFilter+' · '+filtered.length+'   /   '+(planned?'Нажми на ник, чтобы изменить комплект.':'Нажми на ник, чтобы открыть профиль.')+'';
  const list=el('oRows');list.replaceChildren();
  for(const r of filtered){
   const btn=document.createElement('button'),pic=new Image();pic.src=r.c.icon;pic.alt='';btn.append(pic);
@@ -392,24 +399,16 @@ function drawRaid(){
   cell(r.role,r.level+' ур.');
   cell((r.a?.gs??'—')+' ГС',planned?'На рейд':'Из игры');
   cell(r.a?.date.split('-').reverse().join('.')||'—','К вещам ›');
-  btn.onclick=()=>{raid.close();chooseMember(r.p,r.ref);if(planned){editKit()}window.scrollTo(0,0)};
+  btn.onclick=()=>{location.href='gear.html?player='+encodeURIComponent(r.p.name)+(planned?'&edit=1':'')};
   list.append(btn);
  }
  if(!filtered.length)list.textContent='Нет персонажей по этому фильтру';
 }
 el('planView').onclick=()=>{raidView='planned';raidFilter='Все 60';drawRaid()};
 el('gameView').onclick=()=>{raidView='game';raidFilter='Все 60';drawRaid()};
-function openRaid(){
- raidView=el('onyOpen').dataset.source||'planned';raidFilter='Все 60';el('oName').value='';
- if(raid.open)return;
- raidHash='#'+data.indexOf(cls)+'-'+cls.builds.indexOf(build);
- history.replaceState(null,'','#onyxia');drawRaid();raid.showModal();raid.scrollTop=0;
-}
-el('onyOpen').onclick=openRaid;
-el('oClose').onclick=()=>raid.close();
-raid.onclose=()=>{if(location.hash==='#onyxia')history.replaceState(null,'',raidHash)};
+el('onyOpen').onclick=()=>{location.href='gear.html?view=raid'};
 el('oName').oninput=drawRaid;el('oLimit').onchange=drawRaid;
-window.addEventListener('hashchange',()=>{if(location.hash==='#onyxia')openRaid();else if(raid.open)raid.close()});
+window.addEventListener('hashchange',()=>{if(location.hash==='#onyxia')location.replace('gear.html?view=raid')});
 const baseProfiles=members.map(p=>({...p}));
 const serviceURL='https://script.google.com/macros/s/AKfycbxKRPfpKHY-Bb_Cu5kZfSjbm1gBPcDf2IhiimHeEL36b0mWOmuS4j5gvS7xy-80aHGD/exec';
 const slots='Голова|Шея|Плечи|Спина|Грудь|Запястья|Кисти рук|Пояс|Ноги|Ступни|Кольцо 1|Кольцо 2|Аксессуар 1|Аксессуар 2|Правая рука|Левая рука|Дальний бой'.split('|');
@@ -691,8 +690,8 @@ function applyUpdate(p,x,preview=false){
 }
 function refreshGuild(){
  sortedRoster.sort((a,b)=>(b.latest?.gs??-1)-(a.latest?.gs??-1)||a.name.localeCompare(b.name,'ru'));
- populate();render();const saved=raidView;raidView='planned';drawRaid();if(raid.open&&saved==='game'){raidView=saved;drawRaid()}
- if(raid.open)history.replaceState(null,'','#onyxia');
+ populate();render();drawRaid();
+
 }
 async function requestGuild(payload){
  const opts={credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(payload?30000:6500)};
@@ -730,7 +729,12 @@ async function syncGuild(){
   restoreLocalKits();
   refreshGuild();el('syncText').textContent='Локальный режим · общая запись недоступна'
  }
- finally{loading=false;if(el('raidTab'))el('raidTab').disabled=false}
+ finally{loading=false;if(el('raidTab'))el('raidTab').disabled=false;
+ if(queryParams.has('player')&&!member)selectLinkedPlayer();
+ if(queryParams.get('edit')==='1'&&member?.name===initialPlayer){
+  queryParams.delete('edit');editKit()
+ }
+ }
 }
 el('syncNow').onclick=syncGuild;
 if(serviceURL)setInterval(()=>{if(!document.hidden&&!kit.open&&!members.some(p=>p.preview))syncGuild()},300000);
@@ -881,7 +885,7 @@ function loadGuild(g){
   const base=originalGuild.get(r.name);
   const a=r.info;
   const spec=specMap[a?.spec]||null;
-  const p={...(base||{name:r.name,slug:r.slug,race:({Orc:'Орк',Undead:'Нежить',Troll:'Тролль',Tauren:'Таурен'})[r.race]||'Орда',spec,role:c.builds.find(b=>b.spec===spec)?.role||'Уточнить',latest:null,yesterday:null,link}),level:r.level};
+  const p={...(base||{name:r.name,slug:r.slug,race:({Orc:'Орк',Undead:'Нежить',Troll:'Тролль',Tauren:'Таурен'})[r.race]||'Орда',spec,role:c.builds.find(b=>b.spec===spec)?.role||'Уточнить',latest:null,yesterday:null,link}),key:r.key,level:r.level};
   if(a&&(!p.latest||a.date>=p.latest.date)){
    const items=apiSlots.map(k=>a.gear[k]||null);
    try{
@@ -920,5 +924,13 @@ loadGuild(packedGuild);restoreLocalKits();populate();
 if(serviceURL)syncGuild();else{el('syncNow').hidden=true;el('syncText').textContent='Локальный предпросмотр · изменения не публикуются'}
 
 
-render();drawRaid();if(deepRaid)openRaid();
+const queryParams=new URLSearchParams(location.search);
+const initialPlayer=queryParams.get('player');
+function selectLinkedPlayer(){
+ const requested=queryParams.get('player');
+ if(!requested||raidPage)return;
+ const match=members.find(p=>p.name===requested);
+ if(match){chooseMember(match);queryParams.delete('player')}
+}
+selectLinkedPlayer();render();drawRaid();
 
