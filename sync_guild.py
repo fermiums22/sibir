@@ -40,10 +40,9 @@ def load_roster(old):
            not 1<=r['level']<=60 for r in rows)):
     raise ValueError('Invalid or incomplete roster')
    print(f'{reader.__name__}: {len(rows)} characters',flush=True)
-   if reader is alternate:
-    # A missing armory profile does not imply a guild departure.
-    seen={r['key'] for r in rows}
-    rows.extend(p for p in old if p['key'] not in seen)
+   # Both public lists can be incomplete. Confirm departures in sync_armory.
+   seen={r['key'] for r in rows}
+   rows.extend(p for p in old if p['key'] not in seen)
    return rows
   except (OSError,HTTPException,ValueError,TypeError,KeyError) as exc:
    print(f'{reader.__name__}: {type(exc).__name__} (attempt {attempt+1})',flush=True)
@@ -69,11 +68,9 @@ def run():
  rows=load_roster(old)
  # The public roster may lag behind levels and new members seen in game.
  previous={r['key']:r for r in old}
- keys={r['key'] for r in rows}
  for r in rows:
   if r['key'] in previous:
    r['level']=max(r['level'],previous[r['key']]['level'])
- rows.extend(r for r in old if r.get('pendingRoster') and r['key'] not in keys)
  if len(set(r['name'] for r in rows))!=len(rows):
   raise ValueError('Duplicate character after merging sources')
  cache={r['key']:r.get('info') for r in old}

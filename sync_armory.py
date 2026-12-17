@@ -4,14 +4,22 @@ import json
 import time
 from pathlib import Path
 from urllib.parse import quote, unquote
-from sync_guild import fetch
+from sync_guild import alternate, fetch
+from datetime import datetime, timezone
 
 BASE = 'https://worldofwarcraft.blizzard.com/ru-ru/forever/eu/armory/character/'
 FILE = Path('armory.json')
 
 
-class CharacterMismatch(ValueError):
-    pass
+GUILD = 'с-и-б-и-р-ь'
+LEFT = object()
+NO_GUILD = object()
+
+
+class OutsideGuild(ValueError):
+    def __init__(self, guild, updated):
+        self.guild = guild
+        self.updated = updated
 
 
 def page(p, tab=''):
@@ -20,9 +28,13 @@ def page(p, tab=''):
     state = json.JSONDecoder().raw_decode(html.split('var characterProfileInitialState = ', 1)[1])[0]
     c = state['character']
     if (unquote(c['slug']).casefold() != p['key'].casefold() or
-            c['region'] != 'eu' or c['class']['slug'] != p['slug'] or
-            (c.get('guild') or {}).get('slug') != 'с-и-б-и-р-ь'):
-        raise CharacterMismatch()
+            c['region'] != 'eu' or c['class']['slug'] != p['slug']):
+        raise ValueError('Wrong character')
+    guild = c.get('guild')
+    if not guild or guild.get('slug') != GUILD:
+        if c.get('isOutdated') or (guild and not guild.get('slug')):
+            raise ValueError('Unverified guild')
+        raise OutsideGuild(guild, c['lastUpdatedTimestamp']['iso8601'])
     return state
 
 
@@ -48,8 +60,12 @@ def refresh(p, old):
         return old
     try:
         record = summary(page(p)['character'])
-    except CharacterMismatch:
-        return None
+    except OutsideGuild as exc:
+        if old and exc.updated < old['updated']:
+            return old
+        # A valid other guild is conclusive. For a missing guild field,
+        # require a second, independent roster check.
+        return LEFT if exc.guild else NO_GUILD
     except Exception as exc:
         print(p['key'], 'profile', type(exc).__name__, flush=True)
         return old
@@ -71,18 +87,50 @@ def refresh(p, old):
     return record
 
 
+def confirmed_departures(players, results):
+    removed = {k for k, v in results.items() if v is LEFT}
+    uncertain = {k for k, v in results.items() if v is NO_GUILD}
+    if uncertain:
+        try:
+            seen = {p['key'] for p in alternate()}
+            if len(seen) >= max(75, len(players) * .8):
+                removed.update(uncertain - seen)
+        except Exception as exc:
+            print('Roster check unavailable:', type(exc).__name__)
+    if len(removed) > max(5, len(players) * .2):
+        raise ValueError('Unexpected number of departures. Check data sources.')
+    return removed
+
+
+def save_verified(roster, previous, results):
+    removed = confirmed_departures(roster['players'], results)
+    output = {}
+    for p in roster['players']:
+        key = p['key']
+        if key in removed:
+            print('Removed from active roster:', p['name'])
+            continue
+        r = results.get(key)
+        if r is NO_GUILD:
+            r = previous.get(key)
+        if r:
+            output[key] = r
+    if not output:
+        raise RuntimeError('No armory profiles available')
+    if removed:
+        roster['players'] = [p for p in roster['players'] if p['key'] not in removed]
+        roster['stamp'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
+        Path('guild.json').write_text(json.dumps(roster, ensure_ascii=False, separators=(',', ':')), 'utf8')
+    FILE.write_text(json.dumps(output, ensure_ascii=False, separators=(',', ':')), 'utf8')
+    print('Official profiles', len(output), 'reputation', sum('reputation' in v for v in output.values()))
+
+
 if __name__ == '__main__':
     deadline = time.monotonic() + 720
-    players = json.loads(Path('guild.json').read_bytes())['players']
+    roster = json.loads(Path('guild.json').read_bytes())
+    players = roster['players']
     previous = json.loads(FILE.read_bytes()) if FILE.exists() else {}
-    output = {}
     with cf.ThreadPoolExecutor(4) as pool:
-        results = pool.map(lambda p: refresh(p, previous.get(p['key'])), players)
-        for p, r in zip(players, results):
-            if r:
-                output[p['key']] = r
-    print('Official profiles', len(output), 'reputation', sum('reputation' in v for v in output.values()))
-    if output:
-        FILE.write_text(json.dumps(output, ensure_ascii=False, separators=(',', ':')), 'utf8')
-    else:
-        raise RuntimeError('No armory profiles available')
+        results = dict(zip((p['key'] for p in players),
+                           pool.map(lambda p: refresh(p, previous.get(p['key'])), players)))
+    save_verified(roster, previous, results)
