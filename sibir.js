@@ -45,11 +45,20 @@ function populate(){
  list.value=member?.name||'';
  if(list.selectedIndex<0)list.selectedIndex=0;
 }
+const queryParams=new URLSearchParams(location.search);
+function defaultBuild(c,p){
+ return c.builds.find(b=>b.spec===p.spec&&b.phase==='Пререйд')||c.builds.find(b=>b.spec===p.spec)||c.builds.find(b=>b.role===p.role)||c.builds[0];
+}
+function gearLink(p,c,target,limit){
+ const player=p?'?player='+encodeURIComponent(p.name):'';
+ const raid=p&&limit?'&from=raid&limit='+limit:'';
+ return 'gear.html'+player+raid+'#'+data.indexOf(c)+'-'+c.builds.indexOf(target);
+}
 function chooseMember(p,preferred){
  member=p;highlight='';
  if(member){
   cls=data.find(c=>c.slug===p.slug);
-  build=preferred||cls.builds.find(b=>b.spec===p.spec&&b.phase==='Пререйд')||cls.builds.find(b=>b.spec===p.spec)||cls.builds.find(b=>b.role===p.role)||cls.builds[0];
+  build=preferred||defaultBuild(cls,p);
  }
  el('filter').value='';populate();render();
 }
@@ -323,7 +332,8 @@ function render(){
   el('info').textContent='◆ '+build.parts.length+' ч. сета'+(rest?' + '+rest+' ч. T0.5':'')+'   ·   Остальные вещи из сборки «'+build.base+'»'+(build.parts.length===2?'   ·   Для второй крафтовой вещи нужен Rousing Seed Pod':'');
  }
  memberPanel();
- history.replaceState(null,'',location.pathname+(member?'?player='+encodeURIComponent(member.name):'')+'#'+[data.indexOf(cls),cls.builds.indexOf(build)].join('-'));
+ const url=gearLink(member,cls,build,queryParams.get('from')==='raid'?el('oLimit').value:null);
+ if(location.href!==new URL(url,location.href).href)history.replaceState(null,'',url);
 }
 const [a,b]=location.hash.slice(1).split('-').map(Number);
 if(data[a]?.builds[b]){
@@ -383,7 +393,7 @@ function drawRaid(){
  const ready=sixty.filter(r=>r.ready);
  const roles=['Танк','Хил','ДД','РДД'];
  const byRole=sixty.filter(r=>roles.includes(r.role));
- el('oMethod').textContent='Нажмите на персонажа, выберите роль и укажите вещи. Пока комплект не задан, используем последнюю загруженную экипировку.'+
+ el('oMethod').textContent='Нажмите на персонажа для сравнения вещей. Чтобы изменить роль или комплект, выберите «Указать свой шмот». Пока комплект не задан, используем последнюю загруженную экипировку.'+
   (online?' Изменения видны гильдии.':' Сейчас изменения видны только в этом браузере.');
  const counts=plan.map((_,i)=>ready.filter(r=>r.group===i).length);
  const total=plan.reduce((n,[,cap],i)=>n+Math.min(counts[i],cap),0);
@@ -434,7 +444,7 @@ function drawRaid(){
  el('oLegend').textContent=raidFilter+' · '+filtered.length+(['Танки','Хилы'].includes(raidFilter)?' · Все уровни':raidFilter==='Танк / ДД'?' · Все уровни. Укажите роль для рейда.':['Готовы','Не готовы','Без роли','ДД','РДД'].includes(raidFilter)?' · Только 60-й уровень':'');
  const list=el('oRows');list.replaceChildren();
  for(const r of filtered){
-  const btn=document.createElement('button'),pic=new Image();pic.src=r.c.icon;pic.alt='';btn.append(pic);
+  const btn=document.createElement('a'),pic=new Image();pic.src=r.c.icon;pic.alt='';btn.append(pic);
   btn.className='orow';
   function cell(text,hint){const span=document.createElement('span'),sm=document.createElement('small');sm.textContent=hint;span.append(text,sm);btn.append(span)}
   cell(r.p.name,r.c.name);
@@ -442,8 +452,8 @@ function drawRaid(){
   cell((r.a?.gs??'—')+' ГС',r.threshold?'Порог '+r.threshold:'Нет порога');
   cell(r.ready?'✓ Готов':'Не готов',r.reason||'Порог пройден');
   btn.lastChild.className=r.ready?'ready':'pending';
-  cell(r.a?.date.split('-').reverse().join('.')||'—',r.p.preview?'Локально ›':r.p.stamp?'Указано ›':'Изменить ›');
-  btn.onclick=()=>{location.href='gear.html?player='+encodeURIComponent(r.p.name)+'&edit=1&from=raid&limit='+limit};
+  cell(r.a?.date.split('-').reverse().join('.')||'—',r.p.preview?'Локально ›':r.p.stamp?'Указано ›':'Сравнить ›');
+  btn.href=gearLink(r.p,r.c,defaultBuild(r.c,r.p),limit);
   list.append(btn);
  }
  if(!filtered.length)list.textContent='Нет персонажей по этому фильтру';
@@ -754,7 +764,6 @@ async function syncGuild(){
  try{
   const [,result]=await Promise.all([getGuild(),requestGuild().catch(()=>null)]);
   if(result?.version!==3||!Array.isArray(result.updates))throw Error('Ответ');
-  const oldSpec=member?.spec;
   members.forEach((p,i)=>{
    if(p.preview||p.stamp){delete p.manualItems;delete p.stamp;delete p.preview;delete p.gearUnverified;Object.assign(p,baseProfiles[i])}
   });
@@ -763,7 +772,6 @@ async function syncGuild(){
    const p=members.find(m=>m.name===x?.name);if(!p)continue;
    try{applyUpdate(p,x);count++}catch{skipped++}
   }
-  if(member&&oldSpec!==member.spec)build=cls.builds.find(b=>b.spec===member.spec&&b.phase==='Пререйд')||build;
   online=true;restoreLocalKits();refreshGuild();
   el('syncText').textContent='Изменено вручную · '+count+(skipped?' · пропущено '+skipped:'');
  }catch{
@@ -773,9 +781,6 @@ async function syncGuild(){
  }
  finally{loading=false;el('syncNow').disabled=false;if(el('raidTab'))el('raidTab').disabled=false;
  if(queryParams.has('player')&&!member)selectLinkedPlayer();
- if(queryParams.get('edit')==='1'&&member?.name===initialPlayer){
-  queryParams.delete('edit');editKit()
- }
  }
 }
 async function fetchEquipment(p){
@@ -1042,8 +1047,6 @@ loadGuild(packedGuild);restoreLocalKits();populate();
 if(serviceURL)syncGuild();else{el('syncText').textContent='Локальный предпросмотр · изменения не публикуются'}
 
 
-const queryParams=new URLSearchParams(location.search);
-const initialPlayer=queryParams.get('player');
 function selectLinkedPlayer(){
  const requested=queryParams.get('player');
  if(!requested||raidPage)return;
