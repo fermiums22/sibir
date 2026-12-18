@@ -22,6 +22,20 @@ function itemGS(g,c=cls){
 function gsTag(g,c=cls){
  const tag=document.createElement('span');tag.className='itemGS';tag.textContent=itemGS(g,c);return tag
 }
+// The Russian client uses identical names for some different equipment types.
+const ambiguousNames=new Set(),firstType=new Map();
+for(const [ru,,,,,type] of Object.values(gearDB)){
+ if(!ru)continue;
+ const key=ru.toLowerCase();
+ if(firstType.has(key)&&firstType.get(key)!==type)ambiguousNames.add(key);
+ firstType.set(key,type);
+}
+function itemName(id,name){
+ if(!name||!ambiguousNames.has(name.toLowerCase()))return name;
+ const type=gearDB[id]?.[5];
+ const hint=({9:'запястья',10:'кисти рук',13:'одноручное',17:'двуручное',21:'правая рука',22:'левая рука',23:'левая рука'})[type];
+ return hint?name+' ('+hint+')':name;
+}
 function item([slot,ru,en,id,q,points]){
  const a=document.createElement('a');
  a.className='item'+(id===highlight?' found':'');
@@ -30,7 +44,7 @@ function item([slot,ru,en,id,q,points]){
  a.style.setProperty('--q',['#999','#eee','#84e893','#73bcff','#d09bff','#ffad54'][q]);
  if(build.parts?.includes(slot))a.classList.add('part');const image=new Image();image.referrerPolicy="no-referrer";image.onerror=()=>{image.onerror=null;image.src=cls.icon};image.src=images[id]||gearIcon(id)||cls.icon;image.alt='';
  const text=document.createElement('span'),label=document.createElement('small');
- label.textContent=slot;label.append(' · ',gsTag([slot,ru,en,id,q,points]));text.append(label,ru);a.append(image,text);return a;
+ label.textContent=slot;label.append(' · ',gsTag([slot,ru,en,id,q,points]));text.append(label,itemName(id,ru));a.append(image,text);return a;
 }
 let member=null;
 const sortedRoster=[...members].sort((a,b)=>(b.latest?.gs??-1)-(a.latest?.gs??-1)||a.name.localeCompare(b.name,'ru'));
@@ -192,7 +206,8 @@ function handName(g){
  if(g===null)return 'Занята двуручным оружием';
  if(!g)return 'Нет в профиле';
  const type=weaponTypes[g[3]];
- return (g[0]==='Двуручное'?'Двуручное · ':'')+(type?type+' · ':'')+g[1];
+ const name=itemName(g[3],g[1]);
+ return (g[0]==='Двуручное'&&name===g[1]?'Двуручное · ':'')+(type?type+' · ':'')+name;
 }
 function handView(snapshot,pairs){
  const goal=handSlots(build.gear);
@@ -258,6 +273,9 @@ function equipCompare(snapshot){
     link.className='gearlink'+(g[3]===highlight?' found':'');
     link.querySelector('small').remove();link.append(gsTag(g));
     link.title=g[1]+' · '+g[2]+' · '+g[3];
+    if(!pair.same&&pair.from.length&&pair.to.length&&pair.from[0][1].toLowerCase()===pair.to[0][1].toLowerCase()){
+     link.querySelector('span').append(' · ID '+g[3]);
+    }
     line.append(link);
    }
    node.append(line)
@@ -490,7 +508,10 @@ function resolveItem(p,v,i){
  const hunter=p.slug==='hunter';
  if(typeof v==='string'){
   const rec=catalogs[i].get(v);if(!rec)throw Error('Предмет не найден');
-  return [...rec.gear,rec.pts[+hunter]];
+  const gear=[...rec.gear,rec.pts[+hunter]];
+  const slot=apiSlots[i];
+  if(p.info?.gear[slot]===v&&p.info.names?.[slot])gear[1]=p.info.names[slot];
+  return gear;
  }
  if(!Array.isArray(v)||v.length!==5)throw Error('Данные предмета');
  const [id,name,lv,q,two]=v;
@@ -519,7 +540,7 @@ function gearButton(btn,g,label){
   const pic=new Image();pic.loading='lazy';pic.referrerPolicy="no-referrer";pic.onerror=()=>{pic.onerror=null;pic.src=editingClass.icon};pic.src=iconFor(g,editingClass);pic.alt='';btn.append(pic);
   copy.style.color=['#bbb','#fff','#83df8d','#77c1ff','#d7a4ff','#ffbf71'][g[4]];
  }
- if(g)sm.append(' · ',gsTag(g,editingClass));copy.append(sm,g?.[1]||'—');btn.append(copy);
+ if(g)sm.append(' · ',gsTag(g,editingClass));copy.append(sm,g?itemName(g[3],g[1]):'—');btn.append(copy);
 }
 function drawKit(){
  const {all,gs,gear}=resolveSet(editing,draft);
@@ -814,11 +835,12 @@ async function fetchEquipment(p){
   const tip=await fetch('https://nether.wowhead.com/forever/ru/tooltip/item/'+id,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
   if(tip.ok)importWH(id,await tip.json());
  }));
- const {gear,gs}=resolveSet(p,items);
+ const {gear,gs,all}=resolveSet(p,items);
  if(!Number.isFinite(gs))throw Error('ГС');
  items.forEach((id,i)=>{
   if(!id)return;
-  const g=catalogs[i].get(id).gear;
+  const g=all[i];
+  if(!g)throw Error('Слоты');
   bySlot.set(apiSlots[i],[id,g[1],['POOR','COMMON','UNCOMMON','RARE','EPIC','LEGENDARY'][g[4]]||'COMMON']);
  });
  return {gear,gs,level,date,updated,link,bySlot};
@@ -960,7 +982,7 @@ function showCatalogue(){
    const row=document.createElement('div');row.className='kresult';
    const link=hitLink(id,''),pic=new Image(),title=document.createElement('span'),sm=document.createElement('small');
    pic.referrerPolicy='no-referrer';pic.alt='';pic.loading='lazy';pic.onerror=()=>{pic.onerror=null;pic.src=c.icon};pic.src=images[id]||gearIcon(id)||c.icon;
-   title.textContent=d[0]+' ↗';title.style.color=['#bbb','#fff','#83df8d','#77c1ff','#d7a4ff','#ffbf71'][d[2]];
+   title.textContent=itemName(id,d[0])+' ↗';title.style.color=['#bbb','#fff','#83df8d','#77c1ff','#d7a4ff','#ffbf71'][d[2]];
    sm.textContent=[d[5]===11?'Кольцо':d[5]===12?'Аксессуар':itemSlot(pos[d[5]][0],id),kinds[d[6]],targets.length?(d[4]?'с '+d[4]+' ур.':''):whyNot(id,pos[d[5]][0],c,l,items)].filter(Boolean).join(' · ');
    sm.append(' · ',gsTag(catalogs[pos[d[5]][0]].get(id).gear,c));title.append(sm);link.append(pic,title);row.append(link);
    const actions=document.createElement('div');
@@ -999,7 +1021,7 @@ function loadGuild(g){
   const a=r.info;
   const spec=a?.specialization||specMap[a?.spec]||null;
   const p={...(base||{name:r.name,slug:r.slug,race:({Orc:'Орк',Undead:'Нежить',Troll:'Тролль',Tauren:'Таурен'})[r.race]||'Орда',spec,role:c.builds.find(b=>b.spec===spec)?.role||'Уточнить',latest:null,yesterday:null,link}),key:r.key,level:r.level};
-  p.renderId=r.renderId;
+  p.renderId=r.renderId;p.info=a;
   const assigned=c.builds.find(b=>b.spec===spec);
   if(assigned){
    p.spec=spec;p.role=assigned.role;delete p.gearUnverified;

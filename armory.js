@@ -99,7 +99,7 @@ function showArmory(person){
     const g=live?live.get(slot):r.gear[slot];if(!g)return;
     const label=slots[i]||(['Рубашка','Гербовая накидка'][i-17]);
     const box=card(grid,label,'');
-    link(box,g[1],'https://www.wowhead.com/forever/ru/item='+g[0]);
+    link(box,itemName(g[0],g[1]),'https://www.wowhead.com/forever/ru/item='+g[0]);
     box.classList.add(g[2]);
    });
    });

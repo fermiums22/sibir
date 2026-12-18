@@ -28,6 +28,16 @@ for player in roster['players']:
     else:
         spec = {'spec': info.get('spec', '')}
     player['info'] = dict(date=date, gear=gear, **spec)
+
+# A single item ID can roll different suffixes. Keep the name from the
+# character's own slot only while that same item is still equipped.
+for player in roster['players']:
+    info = player.get('info')
+    if not info:
+        continue
+    equipped = armory.get(player['key'], {}).get('gear', {})
+    info['names'] = {slot: item[1] for slot, item in equipped.items()
+                     if info['gear'].get(slot) == str(item[0]) and item[1]}
 data = json.dumps(roster, ensure_ascii=False, separators=(',', ':'))
 Path('guild.json').write_text(data, encoding='utf8')
 Path('roster.js').write_text('const packedGuild=' + data + ';\n', encoding='utf8')
