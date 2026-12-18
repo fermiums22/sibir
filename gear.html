@@ -6,7 +6,7 @@
 <script defer src="gearDB-2.js?v=raid18"></script>
 <script defer src="extraNames-1.js?v=b5f0c553fe"></script>
 <script defer src="extraNames-2.js?v=0ac5fcd89b"></script>
-<script defer src="armory.js?v=live1"></script><script defer src="roster.js?v=model18"></script><script defer src="sibir.js?v=model18"></script>
+<script defer src="armory.js?v=live1"></script><script defer src="roster.js?v=model18"></script><script defer src="sibir.js?v=gsSort18"></script>
 <link rel="stylesheet" href="menu.css?v=history1"><script>
 if(location.hash==='#onyxia') history.replaceState(null,'','gear.html?view=raid');
 if(new URLSearchParams(location.search).get('view')==='raid')document.documentElement.classList.add('raid-page');
@@ -103,7 +103,9 @@ body:not(.comparing) #weapons .hand img{width:34px}
 #oCards button[aria-pressed=true]{background:#263545}
 #ony details{margin:12px 0;border-bottom:1px solid #344051;padding-bottom:12px}
 #ony summary{cursor:pointer;color:#ecd299}
-#oFilters{justify-content:flex-start;gap:2px}
+#oFilters{justify-content:flex-start;gap:2px;flex-basis:100%}
+#ony #oName{flex:1 1 180px;min-width:0}
+#ony #oSort{flex:0 1 auto;max-width:100%}
 #oFilters button{padding:6px 9px}
 #oLegend{margin:12px 0 7px}
 #ony .orow{display:grid;grid-template-columns:34px 1.5fr 1fr .85fr 1.15fr .85fr;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #344054;background:#1a2534;margin:4px 0;padding:8px 12px;color:#e3eaf3;overflow-wrap:anywhere}
@@ -283,7 +285,12 @@ header h1.guildLogo{display:flex;align-items:center;gap:12px}
 <p>Берём персонажей 60-го уровня с однозначной ролью. Сравниваем расчётный ГС с максимальным ГС среди пререйдовых комплектов своего спека. Порог округляем вверх. Точное совпадение вещей и T0.5 не требуются.</p>
 <p>Порог гильдии по умолчанию — 95%. Например, для паладина со специализацией «Защита» нужно 778 из 818 ГС. ГС не проверяет полезность характеристик, допуск к боссу или явку. В оценку по ГС не входят смешанные роли, известные случаи смены комплекта и танки без щита (кроме медведей). В итог входят только готовые игроки в пределах числа мест по каждой роли. Фильтры готовности показывают персонажей 60-го уровня.</p>
 <p>План на первый поход · <a target="_blank" rel="noopener" href="https://worldofwarcraft.blizzard.com/en-us/news/24303009/">Размер рейда ↗</a> · <a target="_blank" rel="noopener" href="https://skycoach.gg/blog/wow-forever/articles/best-raid-composition">Распределение ролей ↗</a>. Запас по одной роли не закрывает нехватку другой.</p></details>
-<div class="oline"><div id="oFilters"></div><input id="oName" type="search" placeholder="Ник или класс" aria-label="Искать в составе рейда"></div>
+<div class="oline"><div id="oFilters"></div><input id="oName" type="search" placeholder="Ник или класс" aria-label="Искать в составе рейда">
+<select id="oSort" aria-label="Сортировка состава">
+<option value="default">По умолчанию</option>
+<option value="desc">ГС ↓ по убыванию</option>
+<option value="asc">ГС ↑ по возрастанию</option>
+</select></div>
 <div id="oLegend"></div>
 <div id="oRows"></div></div></main>
 

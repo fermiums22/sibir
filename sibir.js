@@ -421,8 +421,16 @@ function drawRaid(){
   raidButton(el('oFilters'),key+' · '+rows.filter(r=>matchRole(r,key)).length,key);
  }
  const term=norm(el('oName').value.trim());
+ const sort=el('oSort').value;
  const filtered=rows.filter(r=>norm(r.p.name+' '+r.c.name).includes(term)&&matchRole(r,raidFilter))
- .sort((a,b)=>b.level-a.level||Number(b.ready)-Number(a.ready)||a.p.name.localeCompare(b.p.name,'ru'));
+ .sort((a,b)=>{
+  if(sort!=='default'){
+   const x=a.a?.gs,y=b.a?.gs;
+   if(Number.isFinite(x)!==Number.isFinite(y))return Number.isFinite(x)?-1:1;
+   if(x!==y&&Number.isFinite(x))return sort==='asc'?x-y:y-x;
+  }
+  return b.level-a.level||Number(b.ready)-Number(a.ready)||a.p.name.localeCompare(b.p.name,'ru');
+ });
  el('oLegend').textContent=raidFilter+' · '+filtered.length+(['Танки','Хилы'].includes(raidFilter)?' · Все уровни':raidFilter==='Танк / ДД'?' · Все уровни. Укажите роль для рейда.':['Готовы','Не готовы','Без роли','ДД','РДД'].includes(raidFilter)?' · Только 60-й уровень':'');
  const list=el('oRows');list.replaceChildren();
  for(const r of filtered){
@@ -443,7 +451,7 @@ function drawRaid(){
 const requestedLimit=new URLSearchParams(location.search).get('limit');
 if([...el('oLimit').options].some(o=>o.value===requestedLimit))el('oLimit').value=requestedLimit;
 el('onyOpen').onclick=()=>{location.href='gear.html?view=raid'};
-el('oName').oninput=drawRaid;el('oLimit').onchange=drawRaid;
+el('oName').oninput=drawRaid;el('oLimit').onchange=drawRaid;el('oSort').onchange=drawRaid;
 window.addEventListener('hashchange',()=>{if(location.hash==='#onyxia')location.replace('gear.html?view=raid')});
 const baseProfiles=members.map(p=>({...p}));
 const serviceURL='https://script.google.com/macros/s/AKfycbxXZUxNAwAF1yf3T4d3ZqB5-1nEi-wXFn-glcyEOx1NgT9G2BAv5ofohzV7P2pRhkDA/exec';
