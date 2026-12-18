@@ -409,7 +409,7 @@ el('onyOpen').onclick=()=>{location.href='gear.html?view=raid'};
 el('oName').oninput=drawRaid;el('oLimit').onchange=drawRaid;
 window.addEventListener('hashchange',()=>{if(location.hash==='#onyxia')location.replace('gear.html?view=raid')});
 const baseProfiles=members.map(p=>({...p}));
-const serviceURL='https://script.google.com/macros/s/AKfycbxKRPfpKHY-Bb_Cu5kZfSjbm1gBPcDf2IhiimHeEL36b0mWOmuS4j5gvS7xy-80aHGD/exec';
+const serviceURL='https://script.google.com/macros/s/AKfycbxXZUxNAwAF1yf3T4d3ZqB5-1nEi-wXFn-glcyEOx1NgT9G2BAv5ofohzV7P2pRhkDA/exec';
 const slots='Голова|Шея|Плечи|Спина|Грудь|Запястья|Кисти рук|Пояс|Ноги|Ступни|Кольцо 1|Кольцо 2|Аксессуар 1|Аксессуар 2|Правая рука|Левая рука|Дальний бой'.split('|');
 const slotIndex=g=>g[0]==='Двуручное'?14:g[0]==='Реликвия'?16:slots.indexOf(g[0]);
 const catalogs=slots.map(()=>new Map());
@@ -694,7 +694,7 @@ function refreshGuild(){
 
 }
 async function requestGuild(payload){
- const opts={credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(payload?30000:6500)};
+ const opts={credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(payload?30000:15000)};
  if(payload){opts.method='POST';opts.body=JSON.stringify(payload)}
  const res=await fetch(serviceURL,opts);
  if(!res.ok)throw Error('Сервис недоступен');
