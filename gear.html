@@ -3,10 +3,10 @@
 <script defer src="builds.js?v=84f013bd63"></script>
 <script defer src="profiles.js?v=cfb660fa98"></script>
 <script defer src="gearDB-1.js?v=a7c9f4c629"></script>
-<script defer src="gearDB-2.js?v=fa559c8ad3"></script>
+<script defer src="gearDB-2.js?v=raid18"></script>
 <script defer src="extraNames-1.js?v=b5f0c553fe"></script>
 <script defer src="extraNames-2.js?v=0ac5fcd89b"></script>
-<script defer src="armory.js?v=live1"></script><script defer src="roster.js"></script><script defer src="sibir.js?v=live1"></script>
+<script defer src="armory.js?v=live1"></script><script defer src="roster.js?v=raid18"></script><script defer src="sibir.js?v=raid18"></script>
 <link rel="stylesheet" href="menu.css?v=history1"><script>
 if(location.hash==='#onyxia') history.replaceState(null,'','gear.html?view=raid');
 if(new URLSearchParams(location.search).get('view')==='raid')document.documentElement.classList.add('raid-page');
@@ -106,11 +106,11 @@ body:not(.comparing) #weapons .hand img{width:34px}
 #oFilters{justify-content:flex-start;gap:2px}
 #oFilters button{padding:6px 9px}
 #oLegend{margin:12px 0 7px}
-#ony .orow{display:grid;grid-template-columns:34px 1.6fr 1fr 1fr 1fr;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #344054;background:#1a2534;margin:4px 0;padding:8px 12px;color:#e3eaf3;overflow-wrap:anywhere}
+#ony .orow{display:grid;grid-template-columns:34px 1.5fr 1fr .85fr 1.15fr .85fr;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid #344054;background:#1a2534;margin:4px 0;padding:8px 12px;color:#e3eaf3;overflow-wrap:anywhere}
 .orow img{width:34px;border-radius:6px}
 .orow span:last-child{text-align:right;color:#ffd18a}
 #ony .orow span:last-child{color:#b4c6da;font-weight:400}
-@media(max-width:760px){#onyOpen{width:100%;order:3}#ony .obody,#ony .otop{padding:9px}#ony h2{font-size:20px}#oCards{gap:4px}#oCards button{padding:6px;font-size:12px}#oCards b{font-size:14px}#oCards small,.orow small{font-size:11px}#ony .orow{grid-template-columns:1.55fr 1fr 1fr;font-size:13px;gap:4px;padding:7px}#ony .orow img{display:none}#ony .orow span:nth-child(3){grid-column:1;grid-row:2;font-weight:400;color:#aec2da}#ony .orow span:nth-child(3) small{display:none}#ony .orow span:nth-child(n+4){grid-row:1/3}#ony .orow span:nth-child(4){grid-column:2}#ony .orow span:last-child{grid-column:3}#oFilters button{font-size:13px;padding:6px}#oBar{gap:2px}}
+@media(max-width:760px){#onyOpen{width:100%;order:3}#ony .obody,#ony .otop{padding:9px}#ony h2{font-size:20px}#oCards{gap:4px}#oCards button{padding:6px;font-size:12px}#oCards b{font-size:14px}#oCards small,.orow small{font-size:11px}#ony .orow{grid-template-columns:1.55fr 1fr 1fr;font-size:13px;gap:4px;padding:7px}#ony .orow img{display:none}#ony .orow span:nth-child(3){grid-column:1;grid-row:2;font-weight:400;color:#aec2da}#ony .orow span:nth-child(3) small{display:none}#ony .orow span:nth-child(n+4){grid-row:1/3}#ony .orow span:nth-child(4){grid-column:2}#ony .orow span:nth-child(5){grid-column:3}#ony .orow span:last-child{display:none}#oFilters button{font-size:13px;padding:6px}#oBar{gap:2px}}
 
 @media(max-width:760px){#oCount{font-size:15px}#oCards b{font-size:13px}#oCards button{padding:5px 3px}}
 
@@ -153,7 +153,10 @@ body:has(#picker[open]){overflow:hidden}
 #kit[open]{position:static;inset:auto;margin:8px auto;width:100%;max-width:100%;max-height:none;overflow:visible}
 #kit[open]~.board,#kit[open]~.foot{display:none!important}body:has(#kit[open]) #variants,body:has(#kit[open]) #note{visibility:hidden}
 #kit .khead{position:static}#kit .kbody{padding-bottom:10px}#kit .kfoot{bottom:0}#kSave{margin-left:auto}#basis{width:100%}.basis{margin-top:5px}
-.raidSources{display:flex;gap:8px;margin-bottom:12px}.raidSources button{flex:1;background:#101926}.raidSources button[aria-pressed=true]{background:#3a3125}
+#ony .orow .ready{color:#71e6b6}
+#ony .orow .pending{color:#ffbe83}
+.krole{display:flex;align-items:center;gap:12px;margin:0 0 10px;color:#ffdc94}
+.krole #kSpec{width:auto;max-width:65%}
 @media(min-width:1000px){#kGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 #kit[open]{background:#101722d9;border:1px solid #635238;border-radius:12px}
@@ -261,9 +264,9 @@ header h1.guildLogo{display:flex;align-items:center;gap:12px}
 <section class="board"><div class="layout"><div class="side" id="left"></div><div class="hero"><h2 id="heading"></h2><a id="player" target="_blank" rel="noopener"></a><div class="frame"><div id="bounds"><img id="art" alt=""></div></div><div class="score">Общий ГС<strong id="total"></strong></div></div><div class="side" id="right"></div></div><div class="weapons" id="weapons"></div></section>
 <div class="foot"><span id="info"></span><a id="guide" target="_blank" rel="noopener">Гайд Wowhead ↗</a></div>
 <div class="foot"><span>Модель из последнего профиля · ГС рассчитан по вещам (TacoTip) · Даты профилей указаны у персонажей &nbsp; * Перевод с английского</span><a id="source" target="_blank" rel="noopener">Профиль персонажа ↗</a></div><div id="syncInfo"><span id="guildStamp"></span><span id="syncText"></span><button id="syncNow">Обновить данные ↻</button></div><footer id="guildLinks"><a href="ustav.html">Устав гильдии</a><a href="ustav.html#events">Рейды и БГ</a><a href="ustav.html#entry">Доступ в рейд</a><a href="ustav.html#loot">Распределение добычи</a><a href="ustav.html#terms">Термины</a><a href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord гильдии ↗</a></footer></main><dialog id="kit" aria-labelledby="kitTitle">
-<div hidden><select id="kSpec"></select><input id="kLevel" type="number" min="1" max="60" readonly><select id="basis"></select></div>
+<div hidden><input id="kLevel" type="number" min="1" max="60" readonly><select id="basis"></select></div>
 <div class="kbody">
-<div id="kGrid"></div>
+<label class="krole">Роль на рейд <select id="kSpec"></select></label><div id="kGrid"></div>
 <div class="raidFoot"><span id="kNote"></span><button id="kx">Отмена</button><button id="kSave">Сохранить на рейд</button></div>
 <div id="kMsg" role="status"></div>
 </div></dialog>
@@ -274,11 +277,11 @@ header h1.guildLogo{display:flex;align-items:center;gap:12px}
 <main id="ony" aria-labelledby="onyTitle">
 <div class="otop"><h2 id="onyTitle">Логово Ониксии <span>· 40</span></h2><a href="onyxia.html" style="color:#ffda92;font-weight:600">Тактика по ролям →</a><a href="ustav.html#onyxia">Как получить допуск ↗</a><a id="guides" href="https://wowfguides.com/" target="_blank" rel="noopener noreferrer">3D-гайды по рейдам ↗</a></div>
 <div class="obody">
-<div class="raidSources"><button id="planView">На рейд</button><button id="gameView">Из игры</button></div><div class="oline"><b id="oCount"></b><label>Порог от ГС пререйда <select id="oLimit"><option value="85">85%</option><option value="90">90%</option><option value="92" selected>92%</option><option value="95">95%</option><option value="100">100%</option></select></label></div>
+<div class="oline"><b id="oCount"></b><label>Порог от ГС пререйда <select id="oLimit"><option value="85">85%</option><option value="90">90%</option><option value="92" selected>92%</option><option value="95">95%</option><option value="100">100%</option></select></label></div>
 <div id="oBar"></div><div id="oCards"></div>
 <p style="color:#c3d3e6;font-size:14px;margin:12px 0 0" id="oMethod"></p><details><summary>Как считаем · роли и экипировка</summary>
 <p>Берём персонажей 60-го уровня с однозначной ролью. Сравниваем расчётный ГС с максимальным ГС среди пререйдовых комплектов своего спека. Порог округляем вверх. Точное совпадение вещей и T0.5 не требуются.</p>
-<p>Почему 92%? Бюджетный пререйд протопала даёт 755 из 818 ГС, доступный комплект дестро-лока — 759 из 823. Это ориентир гильдии. ГС не проверяет полезность характеристик, допуск к боссу или явку. В оценку по ГС не входят смешанные роли, известные случаи смены комплекта и танки без щита (кроме медведей). Строка «60 ур.» считает персонажей по одной роли независимо от ГС.</p>
+<p>Почему 92%? Бюджетный пререйд протопала даёт 755 из 818 ГС, доступный комплект дестро-лока — 759 из 823. Это ориентир гильдии. ГС не проверяет полезность характеристик, допуск к боссу или явку. В оценку по ГС не входят смешанные роли, известные случаи смены комплекта и танки без щита (кроме медведей). В итог входят только готовые игроки в пределах числа мест по каждой роли. Фильтры готовности показывают персонажей 60-го уровня.</p>
 <p>План на первый поход · <a target="_blank" rel="noopener" href="https://worldofwarcraft.blizzard.com/en-us/news/24303009/">Размер рейда ↗</a> · <a target="_blank" rel="noopener" href="https://skycoach.gg/blog/wow-forever/articles/best-raid-composition">Распределение ролей ↗</a>. Запас по одной роли не закрывает нехватку другой.</p></details>
 <div class="oline"><div id="oFilters"></div><input id="oName" type="search" placeholder="Ник или класс" aria-label="Искать в составе рейда"></div>
 <div id="oLegend"></div>

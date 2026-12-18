@@ -317,17 +317,21 @@ if(raidPage){
  document.querySelector('.menu a[href*="view=raid"]').setAttribute('aria-current','page');
 }
 const plan=[['Танки',3,'#87baff'],['Хилы',10,'#7adbb6'],['ДД + РДД',27,'#f1bc78']];
-let raidView='planned';let raidFilter='Все 60';
-const raidPool=(view=raidView)=>members.map((entry,i)=>{
- const p=view==='game'?baseProfiles[i]:entry;
- const c=data.find(d=>d.slug===p.slug),a=p.latest;
+let raidFilter='Все 60';
+function readiness(p,a,limit){
+ const c=data.find(d=>d.slug===p.slug);
  const ref=c.builds.filter(b=>b.spec===p.spec&&b.phase==='Пререйд').sort((x,y)=>y.gs-x.gs)[0];
  const role=p.role,group=role==='Танк'?0:role==='Хил'?1:2;
- const noShield=group===0&&p.slug!=='druid'&&!a?.gear.some(g=>g[0]==='Левая рука'&&weaponTypes[g[3]]==='Щит');
- const check=p.gearUnverified?'Хил-шмот':noShield?'Щит / роль':role!==ref?.role?'Роль':'';
- return {p:entry,c,a:p.latest,ref,role,group,check,level:p.armory?.level??p.level};
-});
-const pool=[];
+ const level=p.level,threshold=ref?Math.ceil(Number(ref.gs)*limit/100):null;
+ const shield=a?.gear.some(g=>gearDB[g[3]]?.[6]==='Shield'||weaponTypes[g[3]]==='Щит');
+ const reason=level<60?'Нужен 60 ур.':
+  !ref||role!==ref.role?'Укажите роль':
+  !a?.gear.length||!Number.isFinite(a.gs)?'Укажите вещи':
+  p.gearUnverified?'Проверьте комплект':
+  group===0&&p.slug!=='druid'&&!shield?'Нужен щит':
+  a.gs<threshold?'Не хватает '+(threshold-a.gs)+' ГС':'';
+ return {p,c,a,role,group,level,threshold,reason,ready:!reason};
+}
 function raidButton(parent,title,key,tone){
  const btn=document.createElement('button');btn.textContent=title;
  btn.setAttribute('aria-pressed',String(raidFilter===key));
@@ -335,77 +339,72 @@ function raidButton(parent,title,key,tone){
  btn.onclick=()=>{raidFilter=raidFilter===key?'Все 60':key;drawRaid()};
  parent.append(btn);return btn;
 }
-function showGuildEstimate(limit){
- const rows=raidPool('planned');
- const eligible=rows.filter(r=>r.level===60&&!r.check&&r.ref&&Number.isFinite(r.a?.gs)&&r.a.gs>=Math.ceil(Number(r.ref.gs)*limit/100));
- const count=plan.reduce((sum,[,cap],i)=>sum+Math.min(cap,eligible.filter(r=>r.group===i).length),0);
- const percent=count*100/40;
- el('onyOpen').textContent='Ониксия · Готовность '+count+'/40 · '+percent.toLocaleString('ru')+'%  ›';
- el('onyOpen').title='Расчёт по комплектам из вкладки «Указать свой шмот»';
- el('onyOpen').style.setProperty('--pct',percent+'%');
- el('onyOpen').dataset.source='planned';
-}
 function drawRaid(){
- pool.splice(0,pool.length,...raidPool());
- const planned=raidView==='planned';
- const equipped=members.filter(p=>p.latest?.gear?.length).length;
- el('planView').textContent='Рейдовые комплекты · '+equipped+' / '+members.length;
- el('planView').setAttribute('aria-pressed',String(planned));
- el('gameView').setAttribute('aria-pressed',String(!planned));
- el('oMethod').textContent=planned?'Готовность гильдии считаем по комплектам из вкладки «Указать свой шмот». Изначально берём вещи из игры. Изменённые комплекты заменяют их только в рейдовом составе.':'Здесь только выгрузка из игры. Изменения рейдовых комплектов в неё не попадают.';
  const limit=Number(el('oLimit').value);
- const rows=pool,sixty=rows.filter(r=>r.level===60);
- const ready=sixty.filter(r=>!r.check&&r.ref&&Number.isFinite(r.a?.gs)&&r.a.gs>=Math.ceil(Number(r.ref.gs)*limit/100));
+ const rows=members.map(p=>readiness(p,p.latest,limit));
+ const sixty=rows.filter(r=>r.level===60);
+ const ready=sixty.filter(r=>r.ready);
  const roles=['Танк','Хил','ДД','РДД'];
  const byRole=sixty.filter(r=>roles.includes(r.role));
+ el('oMethod').textContent='Нажмите на персонажа, выберите роль и укажите вещи. Пока комплект не задан, используем последнюю загруженную экипировку.'+
+  (online?' Изменения видны гильдии.':' Сейчас изменения видны только в этом браузере.');
  const counts=plan.map((_,i)=>ready.filter(r=>r.group===i).length);
  const total=plan.reduce((n,[,cap],i)=>n+Math.min(counts[i],cap),0);
  const percent=total*100/40;
- showGuildEstimate(limit);
- el('oCount').textContent=(planned?'На рейд · ':'Из игры · ')+total+' / 40  ·  '+percent.toLocaleString('ru')+'%  ·  до цели '+(40-total);
+ el('onyOpen').textContent='Ониксия · Готовность '+total+'/40 · '+percent.toLocaleString('ru')+'%  ›';
+ el('onyOpen').style.setProperty('--pct',percent+'%');
+ el('oCount').textContent='Готовы по ролям · '+total+' / 40  ·  '+percent.toLocaleString('ru')+'%  ·  до цели '+(40-total);
  el('oCards').replaceChildren();el('oBar').replaceChildren();
  plan.forEach(([name,cap,color],i)=>{
   const n=counts[i],btn=raidButton(el('oCards'),'',name,color);
   const title=document.createElement('b'),sub=document.createElement('small');
-  title.textContent=name+'  '+n+' / '+cap;
+  title.textContent=name+' · готовы '+n;
   const assigned=byRole.filter(r=>r.group===i);
-  sub.textContent='60 ур. · '+assigned.length+' / '+cap+' · не хватает '+Math.max(0,cap-assigned.length);
-  btn.append(title,n>cap?'Запас по ГС '+(n-cap):'До цели по ГС · '+(cap-n),sub);
+  const reserve=rows.filter(r=>r.group===i&&roles.includes(r.role)&&r.level<60).length;
+  sub.textContent='60 ур. · '+assigned.length+'   /   ниже 60 · '+reserve;
+  btn.append(title,'Мест · '+cap+(n>cap?' · запас '+(n-cap):' · не хватает '+(cap-n)),sub);
   if(i===2){const split=document.createElement('small');split.textContent='По ГС · ДД '+ready.filter(r=>r.role==='ДД').length+' · РДД '+ready.filter(r=>r.role==='РДД').length;btn.append(split)}
   for(let j=0;j<cap;j++){const bar=document.createElement('i');if(j<n)bar.style.background=color;el('oBar').append(bar)}
  });
  el('oFilters').replaceChildren();
  function matchRole(r,key){
   if(key==='Вся ги')return true;if(key==='1–39')return r.level<40;if(key==='40–59')return r.level>=40&&r.level<60;
+  if(key==='Танки')return r.role==='Танк';
+  if(key==='Танк / ДД')return r.role?.includes('Танк')&&r.role!=='Танк';
+  if(key==='Хилы')return r.role==='Хил';
   if(r.level!==60)return false;
+  if(key==='Готовы')return r.ready;
+  if(key==='Не готовы')return !r.ready;
   if(key==='Все 60')return true;
-  if(key==='Без роли'||key==='Смешанные')return !roles.includes(r.role);
+  if(key==='Без роли')return !roles.includes(r.role);
   const idx=plan.findIndex(([name])=>name===key);
   return idx>=0?roles.includes(r.role)&&r.group===idx:r.role===key;
  }
- for(const key of ['Вся ги','Все 60','ДД','РДД',planned?'Без роли':'Смешанные','40–59','1–39']){
+ for(const key of ['Вся ги','Все 60','Готовы','Не готовы','Танки','Танк / ДД','Хилы','ДД','РДД','Без роли','40–59','1–39']){
   raidButton(el('oFilters'),key+' · '+rows.filter(r=>matchRole(r,key)).length,key);
  }
  const term=norm(el('oName').value.trim());
  const filtered=rows.filter(r=>norm(r.p.name+' '+r.c.name).includes(term)&&matchRole(r,raidFilter))
- .sort((a,b)=>b.level-a.level||a.p.name.localeCompare(b.p.name,'ru'));
- el('oLegend').textContent=raidFilter+' · '+filtered.length+'   /   '+(planned?'Нажми на ник, чтобы изменить комплект.':'Нажми на ник, чтобы открыть профиль.')+'';
+ .sort((a,b)=>b.level-a.level||Number(b.ready)-Number(a.ready)||a.p.name.localeCompare(b.p.name,'ru'));
+ el('oLegend').textContent=raidFilter+' · '+filtered.length+(['Танки','Хилы'].includes(raidFilter)?' · Все уровни':raidFilter==='Танк / ДД'?' · Все уровни. Укажите роль для рейда.':['Готовы','Не готовы','Без роли','ДД','РДД'].includes(raidFilter)?' · Только 60-й уровень':'');
  const list=el('oRows');list.replaceChildren();
  for(const r of filtered){
   const btn=document.createElement('button'),pic=new Image();pic.src=r.c.icon;pic.alt='';btn.append(pic);
   btn.className='orow';
   function cell(text,hint){const span=document.createElement('span'),sm=document.createElement('small');sm.textContent=hint;span.append(text,sm);btn.append(span)}
   cell(r.p.name,r.c.name);
-  cell(r.role,r.level+' ур.');
-  cell((r.a?.gs??'—')+' ГС',planned?'На рейд':'Из игры');
-  cell(r.a?.date.split('-').reverse().join('.')||'—','К вещам ›');
-  btn.onclick=()=>{location.href='gear.html?player='+encodeURIComponent(r.p.name)+(planned?'&edit=1':'')};
+  cell(r.role,r.level+' ур.'+(r.p.spec?' · '+r.p.spec:''));
+  cell((r.a?.gs??'—')+' ГС',r.threshold?'Порог '+r.threshold:'Нет порога');
+  cell(r.ready?'✓ Готов':'Не готов',r.reason||'Порог пройден');
+  btn.lastChild.className=r.ready?'ready':'pending';
+  cell(r.a?.date.split('-').reverse().join('.')||'—',r.p.preview?'Локально ›':r.p.stamp?'Указано ›':'Изменить ›');
+  btn.onclick=()=>{location.href='gear.html?player='+encodeURIComponent(r.p.name)+'&edit=1&from=raid&limit='+limit};
   list.append(btn);
  }
  if(!filtered.length)list.textContent='Нет персонажей по этому фильтру';
 }
-el('planView').onclick=()=>{raidView='planned';raidFilter='Все 60';drawRaid()};
-el('gameView').onclick=()=>{raidView='game';raidFilter='Все 60';drawRaid()};
+const requestedLimit=new URLSearchParams(location.search).get('limit');
+if([...el('oLimit').options].some(o=>o.value===requestedLimit))el('oLimit').value=requestedLimit;
 el('onyOpen').onclick=()=>{location.href='gear.html?view=raid'};
 el('oName').oninput=drawRaid;el('oLimit').onchange=drawRaid;
 window.addEventListener('hashchange',()=>{if(location.hash==='#onyxia')location.replace('gear.html?view=raid')});
@@ -487,8 +486,9 @@ function drawKit(){
  const score=document.createElement('div'),value=document.createElement('strong');
  score.className='score';score.id='kScore';value.textContent=gs;score.append('Общий ГС',value);
  if(chosen){
-  const best=Math.max(...editingClass.builds.filter(b=>b.spec===chosen.spec&&b.phase==='Пререйд').map(b=>Number(b.gs)));
-  const hint=document.createElement('small');hint.className='preraidHint';hint.textContent='Пререйд '+best+' ГС · '+Math.round(gs/best*100)+'% от комплекта';score.append(hint);
+  const result=readiness({...editing,role:chosen.role,spec:chosen.spec,gearUnverified:false},{gs,gear},+el('oLimit').value);
+  const hint=document.createElement('small');hint.className='preraidHint';
+  hint.textContent=(result.ready?'✓ Готов':result.reason)+' · порог '+result.threshold+' ГС';score.append(hint);
  }
  center.append(top,frame,score);box.append(center);
  const hands=document.createElement('div');hands.className='kitHands';box.append(hands);
@@ -553,7 +553,7 @@ function pick(v){el('kMsg').textContent='';
 }
 
 const pos={1:[0],2:[1],3:[2],5:[4],6:[7],7:[8],8:[9],9:[5],10:[6],11:[10,11],12:[12,13],13:[14,15],14:[15],15:[16],16:[3],17:[14],21:[14],22:[15],23:[15],25:[16],28:[16]};
-const kinds={'Cloth':'Ткань','Leather':'Кожа','Mail':'Кольчуга','Plate':'Латы','Staff':'Посох','Dagger':'Кинжал','One-Handed Mace':'Одноручное дробящее','One-Handed Sword':'Одноручный меч','One-Handed Axe':'Одноручный топор','Two-Handed Axe':'Двуручный топор','Two-Handed Sword':'Двуручный меч','Two-Handed Mace':'Двуручное дробящее','Wand':'Жезл','Bow':'Лук','Crossbow':'Арбалет','Gun':'Ружьё','Fist Weapon':'Кистевое','Thrown':'Метательное','Polearm':'Древковое','Totem':'Тотем','Idol':'Идол','Libram':'Манускрипт','Shield':'Щит'};
+const kinds={'Fishing Pole':'Удочка','Cloth':'Ткань','Leather':'Кожа','Mail':'Кольчуга','Plate':'Латы','Staff':'Посох','Dagger':'Кинжал','One-Handed Mace':'Одноручное дробящее','One-Handed Sword':'Одноручный меч','One-Handed Axe':'Одноручный топор','Two-Handed Axe':'Двуручный топор','Two-Handed Sword':'Двуручный меч','Two-Handed Mace':'Двуручное дробящее','Wand':'Жезл','Bow':'Лук','Crossbow':'Арбалет','Gun':'Ружьё','Fist Weapon':'Кистевое','Thrown':'Метательное','Polearm':'Древковое','Totem':'Тотем','Idol':'Идол','Libram':'Манускрипт','Shield':'Щит'};
 function gearIcon(id){const icon=gearDB[id]?.[10];return /^[a-z0-9_-]+$/i.test(icon||'')?'https://wow.zamimg.com/images/wow/icons/medium/'+icon.toLowerCase()+'.jpg':''}
 function fillDB(source=gearDB){
  for(const [id,[ru,en,q,lv,req,typ,cat]] of Object.entries(source)){
@@ -722,7 +722,7 @@ async function syncGuild(){
    try{applyUpdate(p,x);count++}catch{skipped++}
   }
   if(member&&oldSpec!==member.spec)build=cls.builds.find(b=>b.spec===member.spec&&b.phase==='Пререйд')||build;
-  online=true;refreshGuild();
+  online=true;restoreLocalKits();refreshGuild();
   el('syncText').textContent='Изменено вручную · '+count+(skipped?' · пропущено '+skipped:'');
  }catch{
   online=false;
@@ -798,7 +798,7 @@ async function refreshPlayer(){
 }
 el('syncText').setAttribute('role','status');
 el('syncNow').onclick=refreshPlayer;
-if(serviceURL)setInterval(()=>{if(!document.hidden&&!kit.open&&!members.some(p=>p.preview))syncGuild()},300000);
+if(serviceURL)setInterval(()=>{if(!document.hidden&&!kit.open&&(raidPage||!members.some(p=>p.preview)))syncGuild()},raidPage?60000:300000);
 el('kSave').onclick=async()=>{
  const level=+el('kLevel').value,spec=el('kSpec').value,msg=el('kMsg');
  const orig=currentItems(editing);
@@ -816,12 +816,17 @@ el('kSave').onclick=async()=>{
    const result=await requestGuild(x);
    if(!result.ok){msg.textContent=({roster:'Персонаж пока не добавлен в таблицу рейда.',stale:'Профиль уже изменился. Закрой редактор и обнови состав.',busy:'Таблица занята. Повтори попытку.'})[result.error]||'Запись отклонена. Проверь данные.';return}
    x.stamp=result.stamp;
+   try{localStorage.removeItem('sibir.set.v1.'+p.name)}catch{}
   }else x.stamp=new Date().toISOString();
   if(preview){
    try{localStorage.setItem('sibir.set.v1.'+p.name,JSON.stringify(x))}
    catch{msg.textContent='Не удалось сохранить в этом браузере.';return}
   }
   applyUpdate(p,x,preview);p.showGame=false;kit.close();chooseMember(p);refreshGuild();
+  if(queryParams.get('from')==='raid'){
+   location.href='gear.html?view=raid&limit='+el('oLimit').value;
+   return;
+  }
   el('syncText').textContent=preview?'Сохранено в этом браузере':'Сохранено для гильдии · '+p.name;
  }catch{msg.textContent='Нет подтверждения записи. Обнови состав перед повтором.'}
  finally{controls.forEach(b=>b.disabled=false);kit.oncancel=null;drawKit()}
@@ -945,8 +950,14 @@ function loadGuild(g){
   const link='https://outof.games/realms/forever/character/eu/'+encodeURIComponent(r.key)+'/';
   const base=originalGuild.get(r.name);
   const a=r.info;
-  const spec=specMap[a?.spec]||null;
+  const spec=a?.specialization||specMap[a?.spec]||null;
   const p={...(base||{name:r.name,slug:r.slug,race:({Orc:'Орк',Undead:'Нежить',Troll:'Тролль',Tauren:'Таурен'})[r.race]||'Орда',spec,role:c.builds.find(b=>b.spec===spec)?.role||'Уточнить',latest:null,yesterday:null,link}),key:r.key,level:r.level};
+  const assigned=c.builds.find(b=>b.spec===spec);
+  if(assigned){
+   p.spec=spec;p.role=assigned.role;delete p.gearUnverified;
+  }else if(a?.spec==='Feral Combat'){
+   p.spec=null;p.role='Танк / ДД';
+  }
   if(a&&(!p.latest||a.date>=p.latest.date)){
    const items=apiSlots.map(k=>a.gear[k]||null);
    try{
