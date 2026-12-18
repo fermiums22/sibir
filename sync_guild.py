@@ -56,6 +56,8 @@ def readplayer(r):
  try:
   h=fetch(profile+url.quote(r['key'])+'/')
   if not re.search('<title>'+re.escape(r['name'])+' - Level ',h,re.I):return
+  model=re.search(r'https://render\.worldofwarcraft\.com/forever-eu/character/(\d+/\d+/\d+)-main-raw\.png',h)
+  if model:r['renderId']=model[1]
   date=re.search(r'"dateModified":\s*"([0-9-]+)',h)[1]
   gear={slot:i for i,slot in re.findall(r'data-forever-item="(\d+)"[^>]*data-forever-slot="([A-Z_0-9]+)"',h) if slot not in ['SHIRT','TABARD']}
   if not gear:return
@@ -71,6 +73,7 @@ def run():
  for r in rows:
   if r['key'] in previous:
    r['level']=max(r['level'],previous[r['key']]['level'])
+   if previous[r['key']].get('renderId'):r['renderId']=previous[r['key']]['renderId']
  if len(set(r['name'] for r in rows))!=len(rows):
   raise ValueError('Duplicate character after merging sources')
  cache={r['key']:r.get('info') for r in old}

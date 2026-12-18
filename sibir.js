@@ -93,6 +93,48 @@ function pairGear(worn,target){
  for(const g of unused)add(g[0],[g],[]);
  return pairs.sort((a,b)=>Number(a.same)-Number(b.same)||b.delta-a.delta)
 }
+const modelBounds=new Map();
+function characterArt(pic,bounds,p,c){
+ const src=/^\d+\/\d+\/\d+$/.test(p.renderId)?'https://render.worldofwarcraft.com/forever-eu/character/'+p.renderId+'-main-raw.png':'';
+ function place(box){
+  bounds.style.setProperty('--ratio',box.ratio);
+  Object.assign(pic.style,{width:box.width+'%',left:box.offsetX+'%',top:box.offsetY+'%',visibility:'visible'});
+ }
+ function fallback(){
+  pic.onload=pic.onerror=null;
+  if(p.art){
+   pic.src=p.art;place(p);
+  }else{
+   pic.removeAttribute('src');pic.style.visibility='hidden';
+   bounds.dataset.missing='Модель недоступна';
+  }
+ }
+ delete bounds.dataset.missing;
+ pic.alt=p.name+' · '+c.name;
+ if(!src)return fallback();
+ pic.style.visibility='hidden';
+ pic.crossOrigin='anonymous';pic.referrerPolicy='no-referrer';
+ pic.onerror=fallback;
+ pic.onload=()=>{
+  if(modelBounds.has(src))return place(modelBounds.get(src));
+  // Blizzard leaves transparent margins of different sizes around each model.
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  const w=canvas.width=400,h=canvas.height=Math.round(w*pic.naturalHeight/pic.naturalWidth);
+  if(!ctx||!h)return fallback();
+  ctx.drawImage(pic,0,0,w,h);
+  const pixels=ctx.getImageData(0,0,w,h).data;
+  let l=w,t=h,r=0,b=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   if(pixels[(y*w+x)*4+3]<25)continue;
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+  }
+  if(r<=l||b<=t)return fallback();
+  const width=r-l+9,height=b-t+9;
+  const box={ratio:width/height,width:100*w/width,offsetX:100*(4-l)/width,offsetY:100*(4-t)/height};
+  modelBounds.set(src,box);place(box);
+ };
+ pic.src=src;
+}
 function memberPanel(){
  showArmory(member);
  
@@ -107,14 +149,10 @@ function memberPanel(){
  document.querySelector('.board').hidden=false;
  if(!member){populate();return}
  const snapshot=member.showGame?member.armory:member.latest;
- const picture=member;
  el('heading').textContent=cls.name+' · '+(snapshot?.level||member.level)+' ур.';
  el('player').href=el('source').href=member.verifiedUrl||snapshot?.link||member.link;
  el('player').textContent=member.name+' · '+member.race+' ↗';
- el('art').src=picture.art||cls.icon;
- el('art').alt=member.name;
- el('bounds').style.setProperty('--ratio',picture.ratio||1);
- Object.assign(el('art').style,{width:(picture.width||100)+'%',left:(picture.offsetX||0)+'%',top:(picture.offsetY||0)+'%'});
+ characterArt(el('art'),el('bounds'),member,cls);
  const who=member.name+' · '+cls.name;
  if(!snapshot){
   el('status').textContent=who+' · Нет данных об экипировке и ГС.';
@@ -274,8 +312,7 @@ function render(){
  el('player').title='С И Б И Р Ь · На персонаже видна его экипировка из оружейной';
  el('bounds').style.setProperty('--ratio',p.ratio);
  const art=el('art');
- art.alt=p.name+' · '+cls.name;art.src=neutral?.art||cls.art;
- art.style.width=p.width+'%';art.style.left=p.offsetX+'%';art.style.top=p.offsetY+'%';
+ if(!member)characterArt(art,el('bounds'),{...p,art:neutral?.art||cls.art},cls);
  const left=['Голова','Шея','Плечи','Спина','Грудь','Запястья','Кисти рук'];
  const right=['Пояс','Ноги','Ступни','Кольцо 1','Кольцо 2','Аксессуар 1','Аксессуар 2'];
  for(const [id,list] of [['left',left],['right',right]])el(id).replaceChildren(...list.map(s=>item(build.gear.find(g=>g[0]===s))));
@@ -478,10 +515,7 @@ function drawKit(){
  caption.style.color='#f1c778';top.append(title,caption);
  const frame=document.createElement('div'),bounds=document.createElement('div'),pic=new Image();
  frame.className='frame';bounds.className='kitBounds';
- const art=editing.art?editing:editingClass.player;
- bounds.style.setProperty('--ratio',art.ratio||1);
- pic.src=art.art||editingClass.art||editingClass.icon;pic.alt=editingClass.name;
- Object.assign(pic.style,{width:(art.width||100)+'%',left:(art.offsetX||0)+'%',top:(art.offsetY||0)+'%'});
+ characterArt(pic,bounds,editing,editingClass);
  bounds.append(pic);frame.append(bounds);
  const score=document.createElement('div'),value=document.createElement('strong');
  score.className='score';score.id='kScore';value.textContent=gs;score.append('Общий ГС',value);
@@ -952,6 +986,7 @@ function loadGuild(g){
   const a=r.info;
   const spec=a?.specialization||specMap[a?.spec]||null;
   const p={...(base||{name:r.name,slug:r.slug,race:({Orc:'Орк',Undead:'Нежить',Troll:'Тролль',Tauren:'Таурен'})[r.race]||'Орда',spec,role:c.builds.find(b=>b.spec===spec)?.role||'Уточнить',latest:null,yesterday:null,link}),key:r.key,level:r.level};
+  p.renderId=r.renderId;
   const assigned=c.builds.find(b=>b.spec===spec);
   if(assigned){
    p.spec=spec;p.role=assigned.role;delete p.gearUnverified;
