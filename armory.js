@@ -3,7 +3,8 @@ const statNames={health:'Здоровье',mana:'Мана',energy:'Энерги�
 function showArmory(person){
  const root=document.getElementById('armory');
  const key=person?.key;
- if(person && visibleProfile===person && root.childElementCount)return;
+ if(person && visibleProfile===person && root.childElementCount && root.dataset.equipment===String(person.armory?.updated))return;
+ root.dataset.equipment=String(person?.armory?.updated);
  visibleProfile=person;root.replaceChildren();root.hidden=!person;
  if(!person)return;
  function add(parent,tag,text,cls){
@@ -24,11 +25,17 @@ function showArmory(person){
  if(!officialRequest)officialRequest=fetch('armory.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).catch(()=>{officialRequest=null;return {}});
  officialRequest.then(db=>{
   if(!bar.isConnected)return;
-  const r=db[key];if(!r){missing();return}
+  const r=db[key],live=person.armory?.bySlot;
+  const dt=t=>new Date(t).toLocaleDateString('ru-RU');
+  if(live)link(bar,'WoW Forever Armory · '+dt(person.armory.updated),person.armory.link);
+  if(!r){
+   if(live){info.textContent=person.name;equipmentTab()}
+   else missing();
+   return;
+  }
   person.verifiedUrl=url;
   link(bar,'Открыть в Blizzard',url);
   for(const id of ['player','source'])document.getElementById(id).href=url;
-  const dt=t=>new Date(t).toLocaleDateString('ru-RU');
   const spec=r.specs.filter(b=>b.active!==false&&b.points>0).map(b=>b.name+' '+b.points).join(' / ');
   const fmt=n=>n==null?'—':Number(n).toLocaleString('ru-RU',{maximumFractionDigits:2});
   const st=r.stats;
@@ -83,16 +90,19 @@ function showArmory(person){
    add(content,'p','Звание в гильдии — отдельная должность. В профиле Blizzard она не указана.');
    add(content,'a','Иерархия гильдии').href='ustav.html#ranks';
   });
-  tab('Вещи в игре',()=>{
-   add(content,'h3','Экипировка в Blizzard · '+dt(r.updated));
+  equipmentTab();
+  function equipmentTab(){
+   tab('Вещи в игре',()=>{
+   add(content,'h3',live?'WoW Forever Armory · '+dt(person.armory.updated):'Экипировка в Blizzard · '+dt(r.updated));
    const grid=add(content,'div','','armcols');
    [...apiSlots,'SHIRT','TABARD'].forEach((slot,i)=>{
-    const g=r.gear[slot];if(!g)return;
+    const g=live?live.get(slot):r.gear[slot];if(!g)return;
     const label=slots[i]||(['Рубашка','Гербовая накидка'][i-17]);
     const box=card(grid,label,'');
     link(box,g[1],'https://www.wowhead.com/forever/ru/item='+g[0]);
     box.classList.add(g[2]);
    });
-  });
+   });
+  }
  });
 }

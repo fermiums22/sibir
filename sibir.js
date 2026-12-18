@@ -106,7 +106,7 @@ function memberPanel(){
  el('classes').hidden=false;
  document.querySelector('.board').hidden=false;
  if(!member){populate();return}
- const snapshot=member.latest;
+ const snapshot=member.showGame?member.armory:member.latest;
  const picture=member;
  el('heading').textContent=cls.name+' · '+(snapshot?.level||member.level)+' ур.';
  el('player').href=el('source').href=member.verifiedUrl||snapshot?.link||member.link;
@@ -125,7 +125,7 @@ function memberPanel(){
  const current=snapshot.gear;
  const date=snapshot.date.split('-').reverse().join('.');
  const origin=member;const role=origin?.role==='Уточнить'?'':origin?.role;
- const lines=[who,member.spec&&('На рейд · '+member.spec),role,(member.preview?'Локальный комплект · ':member.stamp?'Изменено вручную · ':'Профиль от ')+date,'ГС ≈ '+snapshot.gs];
+ const lines=[who,member.spec&&('На рейд · '+member.spec),role,(snapshot.updated?'WoW Forever Armory · ':member.preview?'Локальный комплект · ':member.stamp?'Изменено вручную · ':'Профиль от ')+date,'ГС ≈ '+snapshot.gs];
  if(!member.spec)lines.push('Специализацию выбери вручную');
  
  
@@ -708,7 +708,7 @@ function restoreLocalKits(){
 }
 async function syncGuild(){
  if(loading||kit.open||!serviceURL)return;
- loading=true;if(el('raidTab'))el('raidTab').disabled=true;el('syncText').textContent='Получаем обновления гильдии…';
+ loading=true;el('syncNow').disabled=true;if(el('raidTab'))el('raidTab').disabled=true;el('syncText').textContent='Получаем обновления гильдии…';
  try{
   const [,result]=await Promise.all([getGuild(),requestGuild().catch(()=>null)]);
   if(result?.version!==3||!Array.isArray(result.updates))throw Error('Ответ');
@@ -729,14 +729,75 @@ async function syncGuild(){
   restoreLocalKits();
   refreshGuild();el('syncText').textContent='Локальный режим · общая запись недоступна'
  }
- finally{loading=false;if(el('raidTab'))el('raidTab').disabled=false;
+ finally{loading=false;el('syncNow').disabled=false;if(el('raidTab'))el('raidTab').disabled=false;
  if(queryParams.has('player')&&!member)selectLinkedPlayer();
  if(queryParams.get('edit')==='1'&&member?.name===initialPlayer){
   queryParams.delete('edit');editKit()
  }
  }
 }
-el('syncNow').onclick=syncGuild;
+async function fetchEquipment(p){
+ const link='https://outof.games/realms/forever/character/eu/'+encodeURIComponent(p.key)+'/';
+ const res=await fetch(link,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+ if(!res.ok)throw Error('Armory');
+ const html=await res.text();
+ // Keep external markup inert, including scripts and image requests.
+ const template=document.createElement('template');
+ template.innerHTML=html;
+ const root=template.content;
+ const title=root.querySelector('title')?.textContent.match(/^(.+) - Level (\d+) .* (\w+) \|/i);
+ const updated=Date.parse(html.match(/"dateModified"\s*:\s*"([^"]+)"/)?.[1]);
+ const level=Number(title?.[2]);
+ if(title?.[1].toLowerCase()!==p.name.toLowerCase()||title[3].toLowerCase()!==p.slug||
+    !Number.isFinite(updated)||level<p.level||level>60)throw Error('Профиль');
+ const date=new Date(updated).toISOString().slice(0,10);
+ if(date<p.armory?.date||updated<p.armory?.updated)throw Error('Старый профиль');
+ const equipped=root.querySelectorAll('.wf-slot[data-forever-slot]');
+ if(equipped.length+root.querySelectorAll('.wf-slot-empty').length!==19)throw Error('Слоты');
+ const bySlot=new Map();
+ for(const node of equipped){
+  const {foreverSlot:slot,foreverItem:id}=node.dataset;
+  if(bySlot.has(slot)||!/^\d+$/.test(id)||![...apiSlots,'SHIRT','TABARD'].includes(slot))throw Error('Предмет');
+  bySlot.set(slot,[id,node.querySelector('.wf-slot-name')?.textContent.trim()||id,'COMMON']);
+ }
+ const items=apiSlots.map(k=>bySlot.get(k)?.[0]||null);
+ if(!items.some(Boolean))throw Error('Пустой профиль');
+ await Promise.all(items.map(async(id,i)=>{
+  if(!id||catalogs[i].has(id)||gearDB[id])return;
+  const tip=await fetch('https://nether.wowhead.com/forever/ru/tooltip/item/'+id,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)});
+  if(tip.ok)importWH(id,await tip.json());
+ }));
+ const {gear,gs}=resolveSet(p,items);
+ if(!Number.isFinite(gs))throw Error('ГС');
+ items.forEach((id,i)=>{
+  if(!id)return;
+  const g=catalogs[i].get(id).gear;
+  bySlot.set(apiSlots[i],[id,g[1],['POOR','COMMON','UNCOMMON','RARE','EPIC','LEGENDARY'][g[4]]||'COMMON']);
+ });
+ return {gear,gs,level,date,updated,link,bySlot};
+}
+async function refreshPlayer(){
+ if(!member||raidPage)return syncGuild();
+ if(loading||kit.open)return;
+ const p=member,button=el('syncNow'),msg=el('syncText');
+ loading=true;button.disabled=true;el('raidTab').disabled=true;
+ msg.textContent='Загружаем профиль '+p.name+'…';
+ try{
+  const snapshot=await fetchEquipment(p);
+  const base=baseProfiles[members.indexOf(p)];
+  base.level=p.level=snapshot.level;
+  base.latest=base.armory=p.armory=snapshot;
+  if(!p.manualItems)p.latest=snapshot;
+  p.showGame=true;
+  msg.textContent=p.name+' · WoW Forever Armory · '+snapshot.gs+' ГС'+(p.manualItems?' · рейдовый комплект сохранён отдельно':'');
+ }catch{
+  msg.textContent=p.name+' · Не удалось обновить экипировку и ГС. Попробуйте ещё раз.';
+ }finally{
+  loading=false;button.disabled=false;refreshGuild();
+ }
+}
+el('syncText').setAttribute('role','status');
+el('syncNow').onclick=refreshPlayer;
 if(serviceURL)setInterval(()=>{if(!document.hidden&&!kit.open&&!members.some(p=>p.preview))syncGuild()},300000);
 el('kSave').onclick=async()=>{
  const level=+el('kLevel').value,spec=el('kSpec').value,msg=el('kMsg');
@@ -760,7 +821,7 @@ el('kSave').onclick=async()=>{
    try{localStorage.setItem('sibir.set.v1.'+p.name,JSON.stringify(x))}
    catch{msg.textContent='Не удалось сохранить в этом браузере.';return}
   }
-  applyUpdate(p,x,preview);kit.close();chooseMember(p);refreshGuild();
+  applyUpdate(p,x,preview);p.showGame=false;kit.close();chooseMember(p);refreshGuild();
   el('syncText').textContent=preview?'Сохранено в этом браузере':'Сохранено для гильдии · '+p.name;
  }catch{msg.textContent='Нет подтверждения записи. Обнови состав перед повтором.'}
  finally{controls.forEach(b=>b.disabled=false);kit.oncancel=null;drawKit()}
@@ -876,6 +937,7 @@ const specMap={'Enhancement':'Совершенствование','Retribution':
 let lastGuild='';
 function loadGuild(g){
  if(!g||!Array.isArray(g.players)||g.players.length<75||!Number.isFinite(Date.parse(g.stamp))||g.stamp<=lastGuild)return;
+ const existing=new Map(members.map(p=>[p.name,p]));
  const next=[];
  for(const r of g.players){
   const c=data.find(d=>d.slug===r.slug);
@@ -893,15 +955,18 @@ function loadGuild(g){
    }catch{p.incomplete=true}
   }
   if(p.latest)p.latest={...p.latest,level:Math.max(p.latest.level,r.level)};
+  const live=existing.get(p.name)?.armory;
+  if(live?.updated&&(!p.latest||live.date>=p.latest.date)&&live.level>=p.level){
+   p.latest=live;p.level=live.level;
+  }
   p.armory=p.latest;
   next.push(p);
  }
  if(new Set(next.map(p=>p.name)).size!==next.length)throw Error('Повтор');
  const selected=member?.name;
- const existing=new Map(members.map(p=>[p.name,p]));
  members.splice(0,members.length,...next.map(p=>{
   const before=existing.get(p.name);
-  if(before?.stamp||before?.preview)return {...p,latest:before.latest,stamp:before.stamp,manualItems:before.manualItems,spec:before.spec,role:before.role,preview:before.preview,gearUnverified:false};
+  if(before?.stamp||before?.preview)return {...p,showGame:before.showGame&&!!p.armory,latest:before.latest,stamp:before.stamp,manualItems:before.manualItems,spec:before.spec,role:before.role,preview:before.preview,gearUnverified:false};
   return p;
  }));
  baseProfiles.splice(0,baseProfiles.length,...next.map(p=>({...p})));
@@ -920,7 +985,7 @@ async function getGuild(){
 }
 loadGuild(packedGuild);restoreLocalKits();populate();
 
-if(serviceURL)syncGuild();else{el('syncNow').hidden=true;el('syncText').textContent='Локальный предпросмотр · изменения не публикуются'}
+if(serviceURL)syncGuild();else{el('syncText').textContent='Локальный предпросмотр · изменения не публикуются'}
 
 
 const queryParams=new URLSearchParams(location.search);
