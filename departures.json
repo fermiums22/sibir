@@ -12,5 +12,19 @@
     "slug": "rogue",
     "level": 32,
     "detected": "2026-12-18T08:27:37+00:00"
+  },
+  {
+    "key": "ламераа-ламерович",
+    "name": "Ламераа Ламерович",
+    "slug": "shaman",
+    "level": 60,
+    "detected": "2026-12-20T09:30:13+00:00"
+  },
+  {
+    "key": "steef-meister",
+    "name": "Steef Meister",
+    "slug": "paladin",
+    "level": 58,
+    "detected": "2026-12-20T09:30:13+00:00"
   }
 ]
