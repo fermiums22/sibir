@@ -55,7 +55,10 @@ def readplayer(r):
  time.sleep(.28)
  try:
   h=fetch(profile+url.quote(r['key'])+'/')
-  if not re.search('<title>'+re.escape(r['name'])+' - Level ',h,re.I):return
+  # A slug can resolve to a namesake on another realm. Check class before
+  # taking either the model or the equipment from the profile.
+  title=re.search(r'<title>'+re.escape(r['name'])+r' - Level \d+ [^<]+ ([A-Za-z]+) \|',h,re.I)
+  if not title or title[1].lower()!=r['slug']:return
   model=re.search(r'https://render\.worldofwarcraft\.com/forever-eu/character/(\d+/\d+/\d+)-main-raw\.png',h)
   if model:r['renderId']=model[1]
   date=re.search(r'"dateModified":\s*"([0-9-]+)',h)[1]
