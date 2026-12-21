@@ -48,13 +48,22 @@ function item([slot,ru,en,id,q,points]){
 }
 let member=null;
 const sortedRoster=[...members].sort((a,b)=>(b.latest?.gs??-1)-(a.latest?.gs??-1)||a.name.localeCompare(b.name,'ru'));
+// Guild-confirmed roles apply before shared raid edits, without freezing gear.
+const guildNotes=new Map([
+ ['плюшевый-сердечный',{alias:'Пушистый',spec:'Медведь'}]
+]);
+function matchesPlayer(p,text,query){
+ const terms=norm(query).trim().split(/[\s-]+/);
+ const value=norm([text,p.key,guildNotes.get(p.key)?.alias].join(' '));
+ return terms.every(term=>value.includes(term));
+}
 function populate(){
  const list=el('members'),filter=norm(el('filter').value);
  list.replaceChildren(new Option('Гильдия · '+members.length+'   /   Выбери своего персонажа…',''));
  for(const p of sortedRoster){
   const c=data.find(d=>d.slug===p.slug);
   const text=[p.name,c.name,p.spec&&('На рейд · '+p.spec),p.role,p.latest?.level||p.level,(p.latest?.gs??'—')+' ГС'].filter(Boolean).join(' · ');
-  if(norm(text).includes(filter))list.add(new Option(text,p.name));
+  if(matchesPlayer(p,text,filter))list.add(new Option(text,p.name));
  }
  list.value=member?.name||'';
  if(list.selectedIndex<0)list.selectedIndex=0;
@@ -450,8 +459,11 @@ function drawRaid(){
  }
  const term=norm(el('oName').value.trim());
  const sort=el('oSort').value;
- const filtered=rows.filter(r=>norm(r.p.name+' '+r.c.name).includes(term)&&matchRole(r,raidFilter))
- .sort((a,b)=>{
+ const matches=rows.filter(r=>matchesPlayer(r.p,r.p.name+' '+r.c.name,term));
+ const inFilter=matches.filter(r=>matchRole(r,raidFilter));
+ const outside=term&&matches.length&&!inFilter.length;
+ const filtered=outside?matches:inFilter;
+ filtered.sort((a,b)=>{
   if(sort!=='default'){
    const x=a.a?.gs,y=b.a?.gs;
    if(Number.isFinite(x)!==Number.isFinite(y))return Number.isFinite(x)?-1:1;
@@ -460,12 +472,14 @@ function drawRaid(){
   return b.level-a.level||Number(b.ready)-Number(a.ready)||a.p.name.localeCompare(b.p.name,'ru');
  });
  el('oLegend').textContent=raidFilter+' · '+filtered.length+(['Танки','Хилы'].includes(raidFilter)?' · Все уровни':raidFilter==='Танк / ДД'?' · Все уровни. Укажите роль для рейда.':['Готовы','Не готовы','Без роли','ДД','РДД'].includes(raidFilter)?' · Только 60-й уровень':'');
+ if(outside)el('oLegend').textContent='Вне фильтра «'+raidFilter+'» · найдено по всей гильдии: '+filtered.length;
  const list=el('oRows');list.replaceChildren();
  for(const r of filtered){
   const btn=document.createElement('a'),pic=new Image();pic.src=r.c.icon;pic.alt='';btn.append(pic);
   btn.className='orow';
   function cell(text,hint){const span=document.createElement('span'),sm=document.createElement('small');sm.textContent=hint;span.append(text,sm);btn.append(span)}
-  cell(r.p.name,r.c.name);
+  const alias=guildNotes.get(r.p.key)?.alias;
+  cell(r.p.name,alias?r.c.name+' · '+alias:r.c.name);
   cell(r.role,r.level+' ур.'+(r.p.spec?' · '+r.p.spec:''));
   cell((r.a?.gs??'—')+' ГС',r.threshold?'Порог '+r.threshold:'Нет порога');
   cell(r.ready?'✓ Готов':'Не готов',r.reason||'Порог пройден');
@@ -474,7 +488,7 @@ function drawRaid(){
   btn.href=gearLink(r.p,r.c,defaultBuild(r.c,r.p),limit);
   list.append(btn);
  }
- if(!filtered.length)list.textContent='Нет персонажей по этому фильтру';
+ if(!filtered.length)list.textContent=term?'В гильдии нет совпадений':'Нет персонажей по этому фильтру';
 }
 const requestedLimit=new URLSearchParams(location.search).get('limit');
 if([...el('oLimit').options].some(o=>o.value===requestedLimit))el('oLimit').value=requestedLimit;
@@ -1019,7 +1033,7 @@ function loadGuild(g){
   const link='https://outof.games/realms/forever/character/eu/'+encodeURIComponent(r.key)+'/';
   const base=originalGuild.get(r.name);
   const a=r.info;
-  const spec=a?.specialization||specMap[a?.spec]||null;
+  const spec=guildNotes.get(r.key)?.spec||a?.specialization||specMap[a?.spec]||null;
   const p={...(base||{name:r.name,slug:r.slug,race:({Orc:'Орк',Undead:'Нежить',Troll:'Тролль',Tauren:'Таурен'})[r.race]||'Орда',spec,role:c.builds.find(b=>b.spec===spec)?.role||'Уточнить',latest:null,yesterday:null,link}),key:r.key,level:r.level};
   p.renderId=r.renderId;p.info=a;
   const assigned=c.builds.find(b=>b.spec===spec);
