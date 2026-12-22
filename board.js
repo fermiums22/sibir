@@ -18,6 +18,63 @@ async function json(url,body){
  if(!r.ok)throw Error('http');
  const data=await r.json();if(data.error)throw Error(data.error);return data;
 }
+// The shared service accepts append-only records. A screenshot without a caption
+// commits to a one-use receipt. Its first matching caption is shown on that card.
+const receiptPrefix='Скриншот без описания · ';
+const captionPrefix='Описание скриншота · ';
+const receiptStore='sibir.board.caption.';
+async function commitment(receipt){
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(receipt));
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function resolveCaptions(items){
+ const captions=new Map(),reports=[];
+ for(const item of items){
+  const receipt=item.title?.slice(captionPrefix.length);
+  if(!item.photo&&item.title?.startsWith(captionPrefix)&&/^[a-f0-9-]{36}$/.test(receipt)){
+   const digest=await commitment(receipt);
+   const first=captions.get(digest);
+   if(!first||item.time<first.time||(item.time===first.time&&item.id<first.id))captions.set(digest,item);
+  }else reports.push(item);
+ }
+ return reports.map(t=>{
+  const digest=t.text?.slice(receiptPrefix.length);
+  if(!t.photo||!t.text?.startsWith(receiptPrefix)||!/^[a-f0-9]{64}$/.test(digest))return t;
+  const caption=captions.get(digest);
+  return {...t,text:caption?.text||'',receipt:caption?null:digest};
+ });
+}
+const pictures=new Map();
+async function picture(t){
+ if(typeof t.photo==='string')return 'data:image/jpeg;base64,'+t.photo;
+ if(!pictures.has(t.id)){
+  const request=json(SERVICE+'?photo='+encodeURIComponent(t.id)).then(({photo:bytes})=>{
+   if(typeof bytes!=='string'||!bytes.startsWith('/9j/'))throw Error('photo');
+   return 'data:image/jpeg;base64,'+bytes;
+  }).catch(err=>{pictures.delete(t.id);throw err});
+  pictures.set(t.id,request);
+  if(pictures.size>48)pictures.delete(pictures.keys().next().value);
+ }
+ return pictures.get(t.id);
+}
+const visible=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  visible.unobserve(entry.target);entry.target.loadPicture();
+ }
+},{rootMargin:'350px'});
+function thumbnail(box,t){
+ const button=add(box,'button','Загрузка скриншота…','thumb');
+ button.loadPicture=async()=>{
+  button.disabled=true;
+  try{
+   const src=await picture(t);
+   button.replaceChildren();const img=add(button,'img');img.alt='Увеличить скриншот';img.src=src;
+   button.onclick=()=>{photo.querySelector('img').src=src;photo.showModal()};
+  }catch{button.textContent='Загрузить скриншот ещё раз';button.onclick=button.loadPicture}
+  finally{button.disabled=false}
+ };
+ visible.observe(button);
+}
 function names(){return [...new Set(form.elements.namedItem('names').value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))]}
 function matches(){
  const ns=names().map(key);
@@ -34,11 +91,11 @@ function render(){
   return (!selected||selected===label)&&q.every(x=>text.includes(x));
  });
  $('count').textContent=(left?'Выходы':'Темы')+' · '+rows.length+' из '+data.length;
- const list=$('list');list.replaceChildren();
+ const list=$('list');visible.disconnect();list.replaceChildren();
  if(!rows.length){
   const box=add(list,'div','','empty');
   add(box,'h3',loading?'Загружаем…':failed?'Не удалось получить данные':data.length?'Совпадений нет':left?'Нет подтверждённых выходов':SERVICE?'Тем пока нет':'Предпросмотр тем');
-  if(!loading)add(box,'p',failed?'Нажми «Обновить», чтобы повторить запрос.':data.length?'Проверь написание ника или сбрось фильтры.':left?'Новые выходы появятся после сверки состава.':SERVICE?'Создай первую тему с ником или скриншотом.':'До подключения общего хранилища записи доступны только в этом браузере.');
+  if(!loading)add(box,'p',failed?'Нажми «Обновить», чтобы повторить запрос.':data.length?'Проверь написание ника или сбрось фильтры.':left?'Новые выходы появятся после сверки состава.':SERVICE?'Добавь первый скриншот.':'До подключения общего хранилища записи доступны только в этом браузере.');
  }
  for(const t of rows){
   const box=add(list,'article'), row=add(box,'div','','row');
@@ -61,19 +118,11 @@ function render(){
    b.title='Найти все темы по нику';
    b.onclick=()=>{$('search').value=name;$('kind').value='';render();$('search').focus()};
   }
-  add(box,'p',t.text);
-  if(t.photo){
-   const b=add(box,'button','Посмотреть скриншот','thumb');
-   b.onclick=async()=>{
-    b.disabled=true;
-    try{
-     const bytes=SERVICE?(await json(SERVICE+'?photo='+encodeURIComponent(t.id))).photo:t.photo;
-     if(!bytes?.startsWith('/9j/'))throw Error();
-     const src='data:image/jpeg;base64,'+bytes;
-     b.replaceChildren();const pic=add(b,'img');pic.alt='Открыть скриншот';pic.src=src;
-     b.onclick=()=>{photo.querySelector('img').src=src;photo.showModal()};b.onclick();
-    }catch{b.textContent='Ошибка загрузки · повторить'}finally{b.disabled=false}
-   };
+  if(t.photo)thumbnail(box,t);
+  if(t.text)add(box,'p',t.text);
+  if(t.receipt&&localStorage.getItem(receiptStore+t.receipt)){
+   const edit=add(box,'button','Добавить описание','captionButton');
+   edit.onclick=()=>{const dialog=$('captionEditor');dialog.dataset.receipt=t.receipt;$('captionText').value='';$('captionError').textContent='';dialog.showModal()};
   }
   if(!SERVICE){
    const del=add(box,'button','Удалить локальную запись');
@@ -89,7 +138,7 @@ async function load(){
   if(left)events=data.reverse();
   else{
    if(!Array.isArray(data.items))throw Error();
-   topics=data.items;matches();
+   const resolved=await resolveCaptions(data.items);if(rev!==revision)return;topics=resolved;matches();
   }
   $('status').textContent=left?'По данным сверки состава':SERVICE?'Общие темы':'Только в этом браузере';
  }catch{if(rev===revision){failed=true;$('status').textContent='Ошибка обновления'}}
@@ -154,14 +203,22 @@ async function attach(f){
  finally{if(version===fileVersion)$('send').disabled=false}
 }
 $('category').replaceChildren(...Array.from($('kind').options).slice(1).map(o=>o.cloneNode(true)));
+$('category').value='Другое';$('category').selectedOptions[0].defaultSelected=true;
 $('create').onclick=()=>{
- $('warning').textContent='Добавь ники или скриншот. Для поиска по нику впиши его текстом. Скрой личную переписку и реальные имена. '+(SERVICE?'Тема сразу станет видна всем в интернете.':'Локальная запись будет видна только тебе.');
+ $('warning').textContent='Обязателен только скриншот. Описание можно добавить после публикации из этого браузера. Скрой личную переписку и реальные имена. '+(SERVICE?'Тема сразу станет видна всем в интернете.':'Локальная запись будет видна только тебе.');
  $('send').textContent=SERVICE?'Опубликовать':'Сохранить локально';
  editor.showModal();
 };
 $('file').onchange=e=>attach(e.target.files[0]);
 $('remove').onclick=clearImage;
-editor.onpaste=e=>{const f=e.clipboardData.files[0];if(f){e.preventDefault();attach(f)}};
+document.addEventListener('paste',e=>{
+ if(left||photo.open||$('captionEditor').open||busy)return;
+ const clipboard=e.clipboardData;if(!clipboard)return;
+ const file=Array.from(clipboard.files).find(f=>f.type.startsWith('image/'))
+  ||Array.from(clipboard.items).find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile();
+ if(!file)return;
+ e.preventDefault();if(!editor.open)$('create').click();attach(file);
+});
 editor.ondragover=e=>{e.preventDefault();$('drop').classList.add('overfile')};
 editor.ondragleave=()=>$('drop').classList.remove('overfile');
 editor.ondrop=e=>{e.preventDefault();$('drop').classList.remove('overfile');attach(e.dataTransfer.files[0])};
@@ -173,11 +230,17 @@ form.onsubmit=async e=>{
  e.preventDefault();if(busy||$('send').disabled)return;
  const t={...Object.fromEntries(new FormData(form)),names:names(),photo:image};t.title=t.title.trim();t.text=t.text.trim();
  const error=$('error');error.textContent='';
- if(!t.title||!t.text||/^[=+@-]/.test(t.title)||/^[=+@-]/.test(t.text)){error.textContent='Начни тему и описание со слов.';return}
- if(!t.names.length&&!image){error.textContent='Укажи хотя бы один ник или прикрепи скриншот.';return}
+ if(/^[=+@-]/.test(t.title)||/^[=+@-]/.test(t.text)){error.textContent='Начни тему и описание со слов.';return}
+ if(!image){error.textContent='Вставь или выбери скриншот.';return}
  if(t.names.length>12||!t.names.every(n=>/^[\p{L}][\p{L} ’'-]{0,47}$/u.test(n))){error.textContent='Укажи до 12 ников, каждый до 48 знаков. Разделяй запятой или новой строкой.';return}
  busy=true;for(const c of form.elements)c.disabled=true;
  try{
+  t.title=t.title||'Скриншот';t.kind=t.kind||'Другое';
+  if(!t.text){
+   const receipt=crypto.randomUUID(),digest=await commitment(receipt);
+   localStorage.setItem(receiptStore+digest,receipt);
+   t.text=receiptPrefix+digest;
+  }
   if(SERVICE){
    const res=await json(SERVICE,t);if(!res.ok)throw Error();
    if(form.dataset.draft){
@@ -191,7 +254,29 @@ form.onsubmit=async e=>{
  }catch(e){error.textContent=e.name==='QuotaExceededError'?'В браузере нет места. Удали ненужные локальные записи.':e.message==='busy'?'Слишком много запросов. Повтори через минуту.':'Не удалось подтвердить сохранение. Проверь список перед повторной отправкой.'}
  finally{busy=false;for(const c of form.elements)c.disabled=false}
 };
+$('captionForm').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const dialog=$('captionEditor'),digest=dialog.dataset.receipt,text=$('captionText').value.trim();
+ if(!text||/^[=+@-]/.test(text)){$('captionError').textContent='Начни описание со слов.';return}
+ const receipt=localStorage.getItem(receiptStore+digest);
+ if(!receipt)return;
+ busy=true;for(const c of e.target.elements)c.disabled=true;
+ try{
+  const entry={title:captionPrefix+receipt,text,photo:'',names:['Описание'],kind:'Другое'};
+  if(SERVICE){const res=await json(SERVICE,entry);if(!res.ok)throw Error()}
+  else localStorage.setItem(storage,JSON.stringify([{...entry,id:crypto.randomUUID(),time:new Date().toISOString()},...local()]));
+  localStorage.removeItem(receiptStore+digest);dialog.close();await load();
+ }catch{$('captionError').textContent='Не удалось подтвердить сохранение. Проверь ленту перед повтором.'}
+ finally{busy=false;for(const c of e.target.elements)c.disabled=false}
+};
+$('captionEditor').oncancel=e=>{if(busy)e.preventDefault()};
 $('search').oninput=$('state').onchange=$('kind').onchange=render;
 $('reload').onclick=load;
 window.addEventListener('hashchange',route);route();
-if(SERVICE)setInterval(()=>{if(!document.hidden&&!editor.open&&!photo.open&&!left&&!loading)load()},90000);
+function refreshVisible(){
+ if(!document.hidden&&!editor.open&&!photo.open&&!$('captionEditor').open&&!left&&!loading&&!busy)load();
+}
+if(SERVICE){
+ setInterval(refreshVisible,15000);
+ document.addEventListener('visibilitychange',refreshVisible);
+}

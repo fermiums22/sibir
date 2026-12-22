@@ -2,8 +2,8 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Таёжный розыск · Сибирь</title><link rel="icon" href="sibir.webp">
-<link rel="stylesheet" href="menu.css?v=history1"><link rel="stylesheet" href="board.css">
-<script defer src="board.js?v=taiga1"></script></head><body>
+<link rel="stylesheet" href="menu.css?v=history1"><link rel="stylesheet" href="board.css?v=photo2">
+<script defer src="board.js?v=photo2"></script></head><body>
 <div class="topbar"><div class="topin"><a class="brand" href="./index.html" aria-label="Сибирь — главная"><img src="sibir.webp" alt="Сибирь"></a><div class="menu" role="navigation" aria-label="Основное меню"><a href="./index.html">Главная</a><a href="gear.html">Экипировка</a><a href="gear.html?view=raid">Рейд</a><a href="ustav.html">Устав</a><a href="chronicle.html">Летопись</a><a href="board.html#reports" aria-current="page">Таёжный розыск</a></div><a class="discord" href="https://discord.gg/XVtrYxGn23" target="_blank" rel="noopener noreferrer">Discord ↗</a></div></div>
 <main>
 <div class="intro"><div><div class="over"><a class="realm" href="./index.html">Сибирь</a> &nbsp; / &nbsp; <a class="realm" href="https://worldofwarcraft.blizzard.com/ru-ru/forever/eu/armory/" target="_blank" rel="noopener noreferrer">WoW Forever · EU ↗</a></div><h1 id="heading">Таёжный розыск</h1></div>
@@ -20,17 +20,23 @@
 <dialog id="editor" aria-labelledby="caption">
 <form id="report">
 <div class="row"><h2 id="caption">Новая тема</h2><button type="button" class="close" aria-label="Закрыть">×</button></div>
-<label>Тема<input required maxlength="100" name="title" placeholder="Например, нападение в Степях"></label>
-<label>Категория<select name="kind" id="category"></select></label>
-<label>Ники персонажей<textarea name="names" rows="2" maxlength="600" placeholder="Через запятую или с новой строки"></textarea></label>
-<div id="matches"></div>
-<label>Что произошло<textarea required name="text" rows="4" maxlength="1600" placeholder="Где и когда это было? Опиши, что сделали игроки."></textarea></label>
-<label class="upload" id="drop">Прикрепить скриншот <small>Выбери файл, перетащи сюда или вставь через Ctrl + V</small>
-<input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+<div class="upload" id="drop" tabindex="0" autofocus>Вставь скриншот через Ctrl+V или перетащи его сюда
+<label>Выбрать файл<input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label></div>
 <div id="preview" hidden><img alt="Предпросмотр скриншота"><button type="button" id="remove">Убрать скриншот</button></div>
+<label>Тема (необязательно)<input maxlength="100" name="title" placeholder="Например, нападение в Степях"></label>
+<label>Категория<select name="kind" id="category"></select></label>
+<label>Ники персонажей (необязательно)<textarea name="names" rows="2" maxlength="600" placeholder="Через запятую или с новой строки"></textarea></label>
+<div id="matches"></div>
+<label>Описание (можно добавить позже)<textarea name="text" rows="4" maxlength="1600" placeholder="Где и когда это было? Опиши, что сделали игроки."></textarea></label>
 <p class="hint" id="warning"></p>
 <div id="error" role="alert"></div>
 <div class="actions"><button type="button" class="close">Отмена</button><button type="submit" class="gold" id="send">Опубликовать</button></div>
+</form></dialog>
+<dialog id="captionEditor" aria-labelledby="captionHeading"><form id="captionForm">
+<h2 id="captionHeading">Добавить описание</h2>
+<label>Описание<textarea id="captionText" maxlength="1600" required rows="4"></textarea></label>
+<p id="captionError" role="alert"></p>
+<div class="actions"><button type="button" class="close">Отмена</button><button class="gold">Сохранить</button></div>
 </form></dialog>
 <dialog id="photo"><button class="close" aria-label="Закрыть">×</button><img alt="Скриншот события"></dialog>
 </body></html>

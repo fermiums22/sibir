@@ -45,3 +45,4 @@ textarea{resize:vertical}
 #photo img{display:block;max-width:94vw;max-height:93dvh}
 #photo .close{position:absolute;right:10px;top:10px}
 @media(max-width:680px){.tools{gap:7px}.tools select{flex:1}#search{flex-basis:100%}.tabs{gap:15px;font-size:14px}.intro .gold{width:100%}article,dialog{padding:15px}.meta{flex-direction:column;align-items:flex-start}}
+.thumb{display:block;max-width:100%}.thumb img{max-height:420px;object-fit:contain}.captionButton{margin-top:10px}.upload{cursor:default}.upload label{font-size:14px}.upload:focus-visible{outline:2px solid #a9d8f6}#preview img{margin:8px auto}
