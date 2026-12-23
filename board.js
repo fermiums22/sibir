@@ -18,11 +18,11 @@ async function json(url,body){
  if(!r.ok)throw Error('http');
  const data=await r.json();if(data.error)throw Error(data.error);return data;
 }
-// The shared service accepts append-only records. A screenshot without a caption
-// commits to a one-use receipt. Its first matching caption is shown on that card.
+// Read captions published by the original one-time editor.
+let editing=null;
 const receiptPrefix='Скриншот без описания · ';
 const captionPrefix='Описание скриншота · ';
-const receiptStore='sibir.board.caption.';
+
 async function commitment(receipt){
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(receipt));
  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -41,21 +41,48 @@ async function resolveCaptions(items){
   const digest=t.text?.slice(receiptPrefix.length);
   if(!t.photo||!t.text?.startsWith(receiptPrefix)||!/^[a-f0-9]{64}$/.test(digest))return t;
   const caption=captions.get(digest);
-  return {...t,text:caption?.text||'',receipt:caption?null:digest};
+  return {...t,text:caption?.text||''};
  });
+}
+// The sheet returns newest first. Only the first edit of a given version wins.
+// Keep the original topic ID and its position, even after a photo replacement.
+const editPattern=/^Правка:([a-f0-9-]{36}):([a-f0-9-]{36}):([01])$/;
+async function resolveTopics(items){
+ const roots=new Map(),reports=[];
+ for(const item of (await resolveCaptions(items)).reverse()){
+  const edit=editPattern.exec(item.title);
+  if(!edit){
+   const topic={...item,version:item.id,photoId:item.id};
+   roots.set(item.id,topic);reports.push(topic);
+   continue;
+  }
+  const topic=roots.get(edit[1]);
+  if(!topic||topic.version!==edit[2])continue;
+  const [title,...lines]=item.text.split('\n');
+  if(!title||title.length>100)continue;
+  Object.assign(topic,{title,text:lines.join('\n'),names:edit[3]==='1'?item.names:[],
+   kind:item.kind,version:item.id,edited:item.time});
+  if(item.photo){topic.photo=item.photo;topic.photoId=item.id}
+ }
+ return reports.reverse();
+}
+async function readTopics(){
+ const items=SERVICE?(await json(SERVICE)).items:local();
+ if(!Array.isArray(items))throw Error('data');
+ return resolveTopics(items);
 }
 const pictures=new Map();
 async function picture(t){
  if(typeof t.photo==='string')return 'data:image/jpeg;base64,'+t.photo;
- if(!pictures.has(t.id)){
-  const request=json(SERVICE+'?photo='+encodeURIComponent(t.id)).then(({photo:bytes})=>{
+ if(!pictures.has(t.photoId)){
+  const request=json(SERVICE+'?photo='+encodeURIComponent(t.photoId)).then(({photo:bytes})=>{
    if(typeof bytes!=='string'||!bytes.startsWith('/9j/'))throw Error('photo');
    return 'data:image/jpeg;base64,'+bytes;
-  }).catch(err=>{pictures.delete(t.id);throw err});
-  pictures.set(t.id,request);
+  }).catch(err=>{pictures.delete(t.photoId);throw err});
+  pictures.set(t.photoId,request);
   if(pictures.size>48)pictures.delete(pictures.keys().next().value);
  }
- return pictures.get(t.id);
+ return pictures.get(t.photoId);
 }
 const visible=new IntersectionObserver(entries=>{
  for(const entry of entries)if(entry.isIntersecting){
@@ -78,7 +105,7 @@ function thumbnail(box,t){
 function names(){return [...new Set(form.elements.namedItem('names').value.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))]}
 function matches(){
  const ns=names().map(key);
- const n=topics.filter(t=>t.names.some(x=>ns.includes(key(x)))).length;
+ const n=topics.filter(t=>t.id!==editing?.id&&t.names.some(x=>ns.includes(key(x)))).length;
  $('matches').textContent=n?'Совпадений с этими никами в других темах — '+n:'';
 }
 function render(){
@@ -120,10 +147,9 @@ function render(){
   }
   if(t.photo)thumbnail(box,t);
   if(t.text)add(box,'p',t.text);
-  if(t.receipt&&localStorage.getItem(receiptStore+t.receipt)){
-   const edit=add(box,'button','Добавить описание','captionButton');
-   edit.onclick=()=>{const dialog=$('captionEditor');dialog.dataset.receipt=t.receipt;$('captionText').value='';$('captionError').textContent='';dialog.showModal()};
-  }
+  if(t.edited)add(box,'time','Изменено '+date(t.edited));
+  const edit=add(row,'button','Редактировать','captionButton');
+  edit.onclick=()=>openEdit(t);
   if(!SERVICE){
    const del=add(box,'button','Удалить локальную запись');
    del.onclick=()=>{if(confirm('Удалить эту запись из браузера?')){localStorage.setItem(storage,JSON.stringify(local().filter(x=>x.id!==t.id)));load()}};
@@ -133,13 +159,10 @@ function render(){
 async function load(){
  const rev=++revision;loading=true;failed=false;$('status').textContent='Загрузка…';render();
  try{
-  const data=left?await json('departures.json'):SERVICE?await json(SERVICE):{items:local()};
+  const data=left?await json('departures.json'):await readTopics();
   if(rev!==revision)return;
   if(left)events=data.reverse();
-  else{
-   if(!Array.isArray(data.items))throw Error();
-   const resolved=await resolveCaptions(data.items);if(rev!==revision)return;topics=resolved;matches();
-  }
+  else{topics=data;matches()}
   $('status').textContent=left?'По данным сверки состава':SERVICE?'Общие темы':'Только в этом браузере';
  }catch{if(rev===revision){failed=true;$('status').textContent='Ошибка обновления'}}
  finally{if(rev===revision){loading=false;render()}}
@@ -205,14 +228,34 @@ async function attach(f){
 $('category').replaceChildren(...Array.from($('kind').options).slice(1).map(o=>o.cloneNode(true)));
 $('category').value='Другое';$('category').selectedOptions[0].defaultSelected=true;
 $('create').onclick=()=>{
- $('warning').textContent='Обязателен только скриншот. Описание можно добавить после публикации из этого браузера. Скрой личную переписку и реальные имена. '+(SERVICE?'Тема сразу станет видна всем в интернете.':'Локальная запись будет видна только тебе.');
+ $('caption').textContent='Новая тема';$('existing').hidden=true;
+ $('remove').textContent='Убрать скриншот';
+ $('warning').textContent='Обязателен только скриншот. Любой посетитель сможет редактировать тему. Скрой личную переписку и реальные имена. '+(SERVICE?'Тема сразу станет видна всем в интернете.':'Локальная запись будет видна только тебе.');
  $('send').textContent=SERVICE?'Опубликовать':'Сохранить локально';
  editor.showModal();
 };
+function openEdit(t){
+ if((image||names().length||form.elements.namedItem('title').value||form.elements.namedItem('text').value)&&
+    !confirm('Закрыть несохранённый черновик и перейти к редактированию темы?'))return;
+ editing=t;form.reset();clearImage();
+ for(const k of ['title','kind','text'])form.elements.namedItem(k).value=t[k];
+ form.elements.namedItem('names').value=t.names.join(', ');
+ $('caption').textContent='Редактирование темы';
+ $('error').textContent='';$('send').textContent='Сохранить изменения';
+ $('remove').textContent='Отменить замену';
+ $('existing').hidden=!t.photo;
+ $('existing').replaceChildren();
+ if(t.photo){
+  const preview=add($('existing'),'img');preview.alt='Текущий скриншот';
+  picture(t).then(src=>{preview.src=src}).catch(()=>{preview.alt='Скриншот сохранён, но предпросмотр недоступен'});
+ }
+ $('warning').textContent='Без замены останется прежний скриншот. Изменения увидят все. Предыдущие версии останутся доступны через сервис.';
+ matches();editor.showModal();
+}
 $('file').onchange=e=>attach(e.target.files[0]);
 $('remove').onclick=clearImage;
 document.addEventListener('paste',e=>{
- if(left||photo.open||$('captionEditor').open||busy)return;
+ if(left||photo.open||busy)return;
  const clipboard=e.clipboardData;if(!clipboard)return;
  const file=Array.from(clipboard.files).find(f=>f.type.startsWith('image/'))
   ||Array.from(clipboard.items).find(i=>i.kind==='file'&&i.type.startsWith('image/'))?.getAsFile();
@@ -224,57 +267,61 @@ editor.ondragleave=()=>$('drop').classList.remove('overfile');
 editor.ondrop=e=>{e.preventDefault();$('drop').classList.remove('overfile');attach(e.dataTransfer.files[0])};
 for(const b of document.querySelectorAll('.close'))b.onclick=()=>b.closest('dialog').close();
 form.elements.namedItem('names').oninput=matches;
-editor.onclose=()=>{if(form.dataset.draft){delete form.dataset.draft;form.reset();clearImage();matches()}};
+editor.onclose=()=>{
+ if(editing||form.dataset.draft){
+  editing=null;delete form.dataset.draft;form.reset();clearImage();matches();
+  $('existing').replaceChildren();$('error').textContent='';
+ }
+};
 editor.oncancel=e=>{if(busy)e.preventDefault()};
 form.onsubmit=async e=>{
  e.preventDefault();if(busy||$('send').disabled)return;
  const t={...Object.fromEntries(new FormData(form)),names:names(),photo:image};t.title=t.title.trim();t.text=t.text.trim();
  const error=$('error');error.textContent='';
  if(/^[=+@-]/.test(t.title)||/^[=+@-]/.test(t.text)){error.textContent='Начни тему и описание со слов.';return}
- if(!image){error.textContent='Вставь или выбери скриншот.';return}
+ if(!image&&!editing?.photo){error.textContent='Вставь или выбери скриншот.';return}
  if(t.names.length>12||!t.names.every(n=>/^[\p{L}][\p{L} ’'-]{0,47}$/u.test(n))){error.textContent='Укажи до 12 ников, каждый до 48 знаков. Разделяй запятой или новой строкой.';return}
  busy=true;for(const c of form.elements)c.disabled=true;
  try{
   t.title=t.title||'Скриншот';t.kind=t.kind||'Другое';
-  if(!t.text){
-   const receipt=crypto.randomUUID(),digest=await commitment(receipt);
-   localStorage.setItem(receiptStore+digest,receipt);
-   t.text=receiptPrefix+digest;
+  if(editing){
+   const current=(await readTopics()).find(x=>x.id===editing.id);
+   if(current?.version!==editing.version)throw Error('stale');
+   t.text=t.title+'\n'+t.text;
+   if(t.text.length>1600){error.textContent='Сократи заголовок или описание на '+(t.text.length-1600)+' зн.';return}
+   t.title='Правка:'+editing.id+':'+editing.version+':'+Number(t.names.length>0);
+   if(!t.names.length)t.names=['Правка'];
+  }else{
+   if(editPattern.test(t.title)||t.title.startsWith(captionPrefix)){error.textContent='Выбери другое название темы.';return}
+   if(!t.text)t.text=receiptPrefix+await commitment(crypto.randomUUID());
   }
+  let savedId;
   if(SERVICE){
-   const res=await json(SERVICE,t);if(!res.ok)throw Error();
+   const res=await json(SERVICE,t);if(!res.ok||!res.id)throw Error();savedId=res.id;
    if(form.dataset.draft){
     localStorage.setItem(storage,JSON.stringify(local().filter(x=>x.id!==form.dataset.draft)));
     delete form.dataset.draft;drafts();
    }
   }else{
-   t.time=new Date().toISOString();t.id=crypto.randomUUID();localStorage.setItem(storage,JSON.stringify([t,...local()]));
+   t.time=new Date().toISOString();t.id=crypto.randomUUID();savedId=t.id;localStorage.setItem(storage,JSON.stringify([t,...local()]));
   }
-  editor.close();form.reset();clearImage();$('search').value=$('kind').value='';await load();
- }catch(e){error.textContent=e.name==='QuotaExceededError'?'В браузере нет места. Удали ненужные локальные записи.':e.message==='busy'?'Слишком много запросов. Повтори через минуту.':'Не удалось подтвердить сохранение. Проверь список перед повторной отправкой.'}
+  if(editing){
+   const updated=await readTopics();
+   const current=updated.find(x=>x.id===editing.id);
+   if(current?.version!==savedId)throw Error('stale');
+   topics=updated;$('search').value=$('kind').value='';render();$('status').textContent='Изменения сохранены';
+   editor.close();
+  }else{
+   editor.close();form.reset();clearImage();$('search').value=$('kind').value='';await load();
+  }
+ }catch(e){error.textContent=e.message==='stale'?'Тема уже изменилась или снята с публикации. Скопируй свои правки, закрой окно и обнови список.':e.name==='QuotaExceededError'?'В браузере нет места. Удали ненужные локальные записи.':e.message==='busy'?'Слишком много запросов. Повтори через минуту.':'Не удалось подтвердить сохранение. Проверь список перед повторной отправкой.'}
  finally{busy=false;for(const c of form.elements)c.disabled=false}
 };
-$('captionForm').onsubmit=async e=>{
- e.preventDefault();if(busy)return;
- const dialog=$('captionEditor'),digest=dialog.dataset.receipt,text=$('captionText').value.trim();
- if(!text||/^[=+@-]/.test(text)){$('captionError').textContent='Начни описание со слов.';return}
- const receipt=localStorage.getItem(receiptStore+digest);
- if(!receipt)return;
- busy=true;for(const c of e.target.elements)c.disabled=true;
- try{
-  const entry={title:captionPrefix+receipt,text,photo:'',names:['Описание'],kind:'Другое'};
-  if(SERVICE){const res=await json(SERVICE,entry);if(!res.ok)throw Error()}
-  else localStorage.setItem(storage,JSON.stringify([{...entry,id:crypto.randomUUID(),time:new Date().toISOString()},...local()]));
-  localStorage.removeItem(receiptStore+digest);dialog.close();await load();
- }catch{$('captionError').textContent='Не удалось подтвердить сохранение. Проверь ленту перед повтором.'}
- finally{busy=false;for(const c of e.target.elements)c.disabled=false}
-};
-$('captionEditor').oncancel=e=>{if(busy)e.preventDefault()};
 $('search').oninput=$('state').onchange=$('kind').onchange=render;
 $('reload').onclick=load;
 window.addEventListener('hashchange',route);route();
 function refreshVisible(){
- if(!document.hidden&&!editor.open&&!photo.open&&!$('captionEditor').open&&!left&&!loading&&!busy)load();
+ if(!document.hidden&&!editor.open&&!photo.open&&!left&&!loading&&!busy)load();
 }
 if(SERVICE){
  setInterval(refreshVisible,15000);

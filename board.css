@@ -24,6 +24,8 @@ h2{font-size:26px}h3{font-size:21px}
 article,.empty{background:linear-gradient(120deg,#192839,#101b2a);border:1px solid #34485e;border-radius:10px;padding:18px 22px;margin:10px 0;overflow-wrap:anywhere}
 article p{white-space:pre-wrap;margin:8px 0}
 article time{color:#aabed2;font-size:14px}
+#existing img{display:block;max-height:140px;max-width:100%;margin:12px auto}
+article .row .captionButton{margin:0;padding:6px 12px;color:#ffda90;font-size:14px}
 .pills{gap:6px;margin-top:10px}
 .pills button,.label{font-size:14px;padding:4px 10px;color:#afdfff;background:#142032;border-radius:5px}
 .label{color:#f8cc8d;background:#392f25}
