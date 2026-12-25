@@ -64,5 +64,33 @@
     "slug": "shaman",
     "level": 55,
     "detected": "2026-12-23T10:09:50+00:00"
+  },
+  {
+    "key": "бык-кулибин",
+    "name": "Бык Кулибин",
+    "slug": "druid",
+    "level": 60,
+    "detected": "2026-12-25T10:41:53+00:00"
+  },
+  {
+    "key": "терренс-голдхэм",
+    "name": "Терренс Голдхэм",
+    "slug": "rogue",
+    "level": 31,
+    "detected": "2026-12-25T10:41:53+00:00"
+  },
+  {
+    "key": "крувик-блохоносец",
+    "name": "Крувик Блохоносец",
+    "slug": "druid",
+    "level": 58,
+    "detected": "2026-12-25T10:41:53+00:00"
+  },
+  {
+    "key": "naix-lifestealler",
+    "name": "Naix Lifestealler",
+    "slug": "rogue",
+    "level": 29,
+    "detected": "2026-12-25T10:41:53+00:00"
   }
 ]
