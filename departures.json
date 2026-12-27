@@ -101,5 +101,12 @@
     "slug": "rogue",
     "level": 32,
     "detected": "2026-12-26T10:09:01+00:00"
+  },
+  {
+    "key": "riddl-bloodyblade",
+    "name": "Riddl Bloodyblade",
+    "slug": "paladin",
+    "level": 60,
+    "detected": "2026-12-27T10:25:08+00:00"
   }
 ]
