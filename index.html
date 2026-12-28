@@ -43,7 +43,6 @@ p{font-size:clamp(16px,1.44vw,23px);line-height:1.55;margin:0;color:#e7eef8}
 @media(max-aspect-ratio:8/5),(max-width:850px){.scene{--focus:50%}}
 .songs{display:flex;align-items:center;gap:12px;width:min(438px,100%);margin-top:24px;padding:10px 12px;background:#06101eef;border:1px solid #a87b437a;border-radius:8px;box-shadow:0 6px 20px #0003;text-shadow:none}
 .songs button{flex:none;padding:0;display:grid;place-items:center;cursor:pointer;background:none;color:#f6cb83;border:0;width:36px;height:40px}
-.songs button[hidden]{display:none}
 .songs button:hover{color:white}
 .songs button:focus-visible,.songs input:focus-visible{outline:2px solid #ffdf97;outline-offset:3px}
 .songs .toggle{border:1px solid #f6cb83;width:42px;height:42px;border-radius:50%}
@@ -64,14 +63,13 @@ p{font-size:clamp(16px,1.44vw,23px);line-height:1.55;margin:0;color:#e7eef8}
 <h1>СИБИРЬ</h1>
 <p><strong class="motto">Здесь даже хилы в ДД-спеке.</strong>Собираем 40 бойцов на Ониксию.</p><a href="onyxia.html" class="tactics">Тактика Ониксии по ролям →</a>
 <div class="actions"><a class="gold" href="gear.html?find=1">Найти персонажа</a><a href="gear.html?view=raid">Готовность рейда</a></div>
-<section class="songs" aria-label="Песни гильдии">
+<section class="songs" aria-label="Песня гильдии">
 <button type="button" class="toggle" aria-label="Слушать"><svg aria-hidden="true" viewBox="0 0 24 24"><path class="start" d="M6 3v18l15-9z"/><path class="pause" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button>
-<div class="songInfo"><b aria-live="polite">Старший брат</b><small>Песни Сибири</small>
-<input type="range" min="0" max="355" step="1" value="0" aria-label="Позиция в песне"></div>
-<button type="button" class="next" aria-label="Следующая песня" title="Следующая песня"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v16l13-8zM17 4h3v16h-3z"/></svg></button>
-<audio preload="none"></audio>
+<div class="songInfo"><b>За что мы воевали</b><small>0:00 / 6:36</small>
+<input type="range" min="0" max="396" step="1" value="0" aria-label="Позиция в песне"></div>
+<audio preload="none" loop></audio>
 </section>
-<script defer src="music/player.js?v=2"></script>
+<script defer src="music/player.js?v=3"></script>
 </div></main>
 <div class="quick">
 <a href="ustav.html#rule-3-2"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="23" rx="3"/><path d="M10 3v6m12-6v6M3 13h26M10 21l4 4 8-8"/></svg><span><b>План рейдов</b><small>Ср, пт, сб · 16:00 МСК</small></span></a>
