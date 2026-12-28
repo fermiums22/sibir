@@ -8,6 +8,7 @@
   const seek = panel.querySelector('input');
   const tracks = [
     ['Старший брат', 'music/starshiy-brat.mp3', 355],
+    ['За что мы воевали', 'music/za-chto-my-voevali.mp3', 396]
   ];
   let index = 0;
   let ready = false;
