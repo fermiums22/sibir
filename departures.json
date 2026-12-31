@@ -108,5 +108,26 @@
     "slug": "paladin",
     "level": 60,
     "detected": "2026-12-27T10:25:08+00:00"
+  },
+  {
+    "key": "колбаска-охотничья",
+    "name": "Колбаска Охотничья",
+    "slug": "hunter",
+    "level": 60,
+    "detected": "2026-12-31T11:03:56+00:00"
+  },
+  {
+    "key": "itcher-nasty",
+    "name": "Itcher Nasty",
+    "slug": "rogue",
+    "level": 60,
+    "detected": "2026-12-31T11:03:56+00:00"
+  },
+  {
+    "key": "sweet-steps",
+    "name": "Sweet Steps",
+    "slug": "priest",
+    "level": 22,
+    "detected": "2026-12-31T11:03:56+00:00"
   }
 ]
